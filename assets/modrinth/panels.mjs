@@ -1,6 +1,8 @@
+import { readFileSync } from 'node:fs';
 // One function per published panel. All motion is a pure function of loop time, so every loop closes.
 import {
   C, MC, doc, rect, card, clamp, inOut, outExpo, outBack, span, win, mcWidth, glyph, FPS, blueNoise,
+  out,
 } from './lib.mjs';
 
 const TAU = Math.PI * 2;
@@ -163,47 +165,97 @@ export function hero() {
 }
 
 // ── Vanilla → NeON ──────────────────────────────────────────────────────────
+// Both screens follow the client's chat layout: text on 50% black, 9 px lines, the grey bar that marks
+// system messages, new lines pushing old ones up, and at most 10 lines while the chat is closed.
+// Both boxes are crops of one forest screenshot at the same scale, so the comparison is like for like.
+const PHOTO = readFileSync(out('photo/forest.jpg')).toString('base64');
+const PHOTO_W = 1504, PHOTO_H = 809;
 export function beforeAfter() {
-  const W = 1600, H = 830, dur = 7;
-  const d = doc(W, H, 'Vanilla join and leave messages beside a centred NeON chat block.', dur);
+  const W = 1600, H = 830, dur = 9, S = 3, LINE = 9 * S, TOP = 92, BOX_H = 640;
+  const VAN = { x: 48, w: 376 }, NEON = { x: 448, w: 1104 };
+  const d = doc(W, H, 'The same joins and leaves in Minecraft chat: plain yellow vanilla lines beside a centred, coloured NeON welcome.', dur);
   d.add(card(W, H));
-  d.add(d.text('Vanilla', 48, 70, { ...eyebrow, fill: C.meta }), d.text('NeON', 588, 70, { ...eyebrow, fill: C.brand }));
-  d.add(rect(48, 92, 500, 610, C.game, 16));
-  ['Alex joined the game', 'Sam joined the game', 'Sam left the game', 'Alex left the game']
-    .forEach((s, i) => d.add(d.mc(s, 76, 524 + i * 40, { s: 3, fill: MC.yellow })));
 
-  const X = 588, CW = 964, MID = X + CW / 2;
-  d.add(rect(X, 92, CW, 610, C.game, 16));
-  const plus = (rest) => [['[', MC.dgray], ['+', MC.green], ['] ', MC.dgray], ...rest];
-  const mid = (spans, y, o = {}) => d.mc(spans, MID, y, { s: 4, anchor: 'middle', ...o });
-  const titled = (title, y) => {
-    const half = 360, tw = mcWidth(title, true) * 2 + 20;
-    return `<path d="M${MID - half} ${y + 36}V${y + 14}H${MID - tw}M${MID + tw} ${y + 14}H${MID + half}v22" fill="none" stroke="${MC.dgray}" stroke-width="4"/>`
-      + mid(title, y, { bold: true, fill: MC.pink });
+  /** One chat line from [text, colour, { bold, strike }] runs, starting at the chat origin (GUI px). */
+  const line = (runs, centred) => {
+    const width = runs.reduce((a, [v, , o = {}]) => a + mcWidth(v, o.bold), 0);
+    let x = centred ? Math.max(0, Math.floor(160 - (width - 1) / 2 + 0.5)) : 0, svg = '';
+    const shade = (hex) => '#' + [1, 3, 5].map((i) => hex2(parseInt(hex.slice(i, i + 2), 16) >> 2)).join('');
+    for (const [v, color, o = {}] of runs) {
+      const w = mcWidth(v, o.bold);
+      if (o.strike) svg += rect((x + 4) * S, 4.5 * S, (w + 1) * S, S, shade(color)) + rect((x + 3) * S, 3.5 * S, (w + 1) * S, S, color);
+      svg += d.mc([[v, color]], (x + 4) * S, 0, { s: S, bold: o.bold });
+      x += w;
+    }
+    return svg;
   };
-  const closing = (y) => `<path d="M${MID - 360} ${y}v18H${MID + 360}v-18" fill="none" stroke="${MC.dgray}" stroke-width="4"/>`;
-  const lines = [
-    mid(plus([['Alex', MC.gray]]), 118),
-    mid(plus([['Alex ', MC.gray], ['joined for the first time!', MC.green]]), 164),
-    mid('WELCOME TO NEON', 228, { s: 6, bold: true, fill: MC.pink }),
-    titled('SERVER STATUS', 308),
-    mid([['Players: ', MC.aqua], ['12', MC.pink], ['/', MC.dgray], ['50', MC.pink], ['  |  ', MC.dgray], ['Paper ', MC.aqua], ['1.21.5', MC.yellow]], 362),
-    closing(398),
-    titled('CONNECTIONS', 450),
-    mid([['Server IP: ', MC.aqua], ['play.example.net', MC.yellow]], 504),
-    closing(540),
-    mid([['[', MC.dgray], ['-', MC.red], ['] ', MC.dgray], ['Sam', MC.pink]], 624),
+
+  // The photo is a <use> of one <image> in defs, placed so that each box shows a different part of it.
+  const photos = [];
+  const screen = (box, photoX, messages) => {
+    const id = 'clip' + box.x;
+    let svg = '';
+    messages.forEach(([at, body], i) => {
+      const later = messages.slice(i + 1).map((m) => m[0]);
+      const row = rect(0, 0, 332 * S, LINE, '#000000', 0, 'fill-opacity="0.5"') + rect(0, 0, 2 * S, LINE, '#d0d0d0') + `<g transform="translate(0 ${S})">${body}</g>`;
+      svg += d.move(row, {
+        pos: (t) => [box.x, TOP + BOX_H - 12 * S - LINE * (1 + later.filter((v) => t >= v).length)],
+        opacity: (t) => (t >= at ? (1 - span(t, 8.2, 0.6)) ** 2 : 0),
+      });
+    });
+    d.add(`<clipPath id="${id}"><rect x="${box.x}" y="${TOP}" width="${box.w}" height="${BOX_H}" rx="16"/></clipPath>`
+      + `<g clip-path="url(#${id})"><rect id="photo${box.x}" width="1" height="1"/>${svg}</g>`);
+    photos.push([`photo${box.x}`, box.x - photoX, TOP - 110]);
+  };
+
+  // Vanilla: three yellow lines, the same events the NeON side reacts to.
+  d.add(d.text('Vanilla', VAN.x, 70, { ...eyebrow, fill: C.meta }));
+  screen(VAN, 0, [[0.6, 'Alex joined the game'], [3.2, 'Sam joined the game'], [5.2, 'Sam left the game']]
+    .map(([at, v]) => [at, line([[v, MC.yellow]])]));
+
+  // NeON: a centred MOTD block built from the same rules as the auto-centering panel.
+  const G = MC.dgray, st = { strike: true }, BLEND = ['#ff00ff', '#00ffff'];
+  const blend = (v) => graded(v, BLEND).map(([ch, c]) => [ch, c, { bold: true }]);
+  // Rules are struck-through spaces: 4 px each, 5 px when bold, so any width can be met exactly and the corners line up.
+  const FRAME = 216;
+  const rule = (px) => [[' '.repeat(Math.floor(px / 4) - px % 4), G, st], ...(px % 4 ? [[' '.repeat(px % 4), G, { ...st, bold: true }]] : [])];
+  const top = (title) => {
+    const free = FRAME - mcWidth('┏') - mcWidth('┓') - 8 - mcWidth(title, true);
+    return [['┏', G], ...rule(free >> 1), [' ', G], ...blend(title), [' ', G], ...rule(free - (free >> 1)), ['┓', G]];
+  };
+  const bottom = [['┗', G], ...rule(FRAME - mcWidth('┗') - mcWidth('┛')), ['┛', G]];
+  const mark = (sign, color) => [['[', G], [sign, color], ['] ', G]];
+  const motd = [
+    [...mark('+', MC.green), ['Alex ', MC.gray], ['joined for the first time!', MC.green]],
+    [['✧ ', '#ff00ff'], ...blend('WELCOME TO NEON'), [' ✧', '#00ffff']],
+    [],
+    top('SERVER STATUS'),
+    [['Players: ', MC.aqua], ['12', MC.pink], ['/', G], ['50', MC.pink], [' | ', G], ['Paper ', MC.aqua], ['1.21.5', MC.yellow]],
+    bottom,
+    [],
+    top('CONNECTIONS'),
+    [['Server IP: ', MC.aqua], ['play.example.net', MC.yellow]],
+    bottom,
+    [],
   ];
-  lines.forEach((l, i) => {
-    const on = (t) => ((t - 0.3 - i * 0.14 + dur) % dur);
-    d.add(d.move(l, {
-      opacity: (t) => Math.min(inOut(span(on(t), 0, 0.35)), 1 - inOut(span(on(t), 5.4, 0.4))),
-      pos: (t) => [0, 26 * (1 - outExpo(span(on(t), 0, 0.7)))],
-    }));
-  });
+  d.add(d.text('NeON', NEON.x, 70, { ...eyebrow, fill: C.brand }));
+  screen(NEON, 380, [
+    ...motd.map((runs, i) => [0.6 + i * 0.07, line(runs, true)]),
+    [3.2, line([...mark('+', MC.green), ['Sam', MC.gray]], true)],
+    [5.2, line([...mark('-', MC.red), ['Sam', MC.pink]], true)],
+  ]);
   caption(d, 'VANILLA → NEON', 778);
-  return { name: 'before-after', d, duration: dur, start: 3.5 };
+
+  // PHASOR refuses <image>, so the photo is added after compiling: one image in defs, then each placeholder becomes a <use>.
+  const compile = d.toString;
+  d.toString = () => photos.reduce((svg, [id, x, y]) => {
+    const next = svg.replace(new RegExp(`<rect[^>]*id="${id}"[^>]*/>`), () => `<use href="#photo" x="${x}" y="${y}"/>`);
+    if (next === svg) throw new Error('missing photo placeholder ' + id);
+    return next;
+  }, compile().replace('<defs>', () => `<defs><image id="photo" x="0" y="0" width="${PHOTO_W}" height="${PHOTO_H}" href="data:image/jpeg;base64,${PHOTO}"/>`));
+  return { name: 'before-after', d, duration: dur, start: 6.5, fps: 20, quality: 90 };
 }
+
 
 // ── Premium auto-centering: centric's method, measured with the real glyph advances ──
 // pad = round(target - ink / 2); spaces = pad / 4; the remainder is 1 px bold zero-width non-joiners.

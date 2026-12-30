@@ -79,7 +79,7 @@ for (const make of builders) {
     const [p, q] = [first, await shot(start + a.duration)].map((b) => PNG.sync.read(b).data);
     seam = 0;
     for (let i = 0; i < p.length; i += 4) if (Math.max(...[0, 1, 2, 3].map((c) => Math.abs(p[i + c] - q[i + c]))) > 24) seam++;
-    execFileSync('python', ['-I', out('encode.py'), dir, target, String(fps), String(fps), 'lossless']);
+    execFileSync('python', ['-I', out('encode.py'), dir, target, String(fps), String(fps), String(a.quality ?? 'lossless')]);
   } else {
     ffmpeg(['-i', `"${out('still', a.name + '.png')}"`], ['-c:v', 'libwebp', '-lossless', '1']);
   }
