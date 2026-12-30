@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { PNG } from 'pngjs';
 // One function per published panel. All motion is a pure function of loop time, so every loop closes.
 import {
   C, MC, doc, rect, card, clamp, inOut, outExpo, outBack, span, win, mcWidth, glyph, FPS, blueNoise,
@@ -26,142 +27,6 @@ function dither(x, y, w, h, cell, density, color, size = cell) {
     if (noise(i, j) < density(px + cell / 2, py + cell / 2)) path += square(px, py, size);
   }
   return `<path d="${path}" fill="${color}"/>`;
-}
-
-// ── Hero: the bold Minecraft wordmark as a neon sign, lit and dissolved in dithered pixels ──
-function letterShape(ch) {
-  const r = glyph(ch.codePointAt(0));
-  const cells = new Map();
-  let width = 0;
-  for (let y = 0; y < r.h; y++) for (let x = 0; x < r.w; x++) {
-    if (!r.bits[y * r.w + x]) continue;
-    for (const bx of [x, x + 1]) { cells.set(`${bx},${7 - r.ascent + y}`, [bx, 7 - r.ascent + y]); width = Math.max(width, bx + 1); } // bold = second pass, 1 px right
-  }
-  return { cells: [...cells.values()], width };
-}
-/** Brightness over time from [time, level] steps, with a very short ramp so strikes read as electrical. */
-function steps(list, dur) {
-  return (t) => {
-    const u = ((t % dur) + dur) % dur;
-    let prev = list[list.length - 1][1];
-    for (const [at, level] of list) {
-      if (u < at) break;
-      if (u < at + 0.045) return prev + (level - prev) * ((u - at) / 0.045);
-      prev = level;
-    }
-    return prev;
-  };
-}
-export function hero() {
-  const W = 1600, H = 870, dur = 8;
-  const d = doc(W, H, 'NeON in the Minecraft font, lit as a dithered neon sign. Join and leave events for Paper servers, configured in YAML.', dur);
-  d.add(card(W, H));
-  d.add(d.text('Join and leave events for Paper', 48, 71, { ...eyebrow, fill: C.brand }));
-  const items = ['PAPER 1.21–1.21.5', 'JAVA 21+', 'CC BY-NC-SA 4.0'];
-  let bx = 1552;
-  [...items].reverse().forEach((v) => {
-    const w = d.measure(v, { ...badge, size: 22 }) + 32;
-    bx -= w;
-    d.add(rect(bx, 40, w, 42, C.panel, 10), d.text(v, bx + 16, 69, { ...badge, size: 22, fill: C.body }));
-    bx -= 12;
-  });
-  const X = 48, Y = 92, WW = 1504, HH = 624;
-  d.add(rect(X, Y, WW, HH, '#111114', 16));
-
-  const S = 36, SUB = S / 4, y0 = 180;
-  const letters = [...'NeON'].map(letterShape);
-  let x = (W - letters.reduce((a, l) => a + l.width * S, 0) - 3 * 2 * S) / 2;
-  const boxes = letters.map((l) => {
-    const left = x;
-    x += l.width * S + 2 * S;
-    return { left, rects: l.cells.map(([cx, cy]) => [left + cx * S, y0 + cy * S]) };
-  });
-
-  // Power timeline: dark, "Ne" strikes, then "ON" switches on, a stutter, then the sign breaks into pixels.
-  const timelines = [
-    [[0, 0], [0.7, 0.9], [0.8, 0.05], [0.95, 1], [1.02, 0.15], [1.2, 1]],
-    [[0, 0], [1.75, 0.7], [1.82, 0], [2.08, 1], [2.14, 0.1], [2.34, 1], [5.6, 0.12], [5.68, 1], [5.82, 0.3], [5.9, 1]],
-    [[0, 0], [1.9, 0.5], [1.96, 0], [2.34, 1], [2.42, 0.3], [2.5, 1]],
-  ];
-  const power = timelines.map((tl) => steps(tl, dur));
-  const group = [0, 0, 1, 2];
-  /** 1 until the dissolve starts, then 0: everything that is lit erodes together. */
-  const hold = (t) => 1 - span(t, 6.9, 0.85);
-  const level = (g) => (t) => Math.min(power[g](t), hold(t));
-
-  // Background: one slow dithered band drifting across the board.
-  const CELL = 12, COLS = Math.floor(WW / CELL), STRIPE = 3;
-  for (let c = 0; c < COLS; c += STRIPE) {
-    const tiers = ['', '', '', ''];
-    for (let i = c; i < Math.min(c + STRIPE, COLS); i++) for (let j = 0; j * CELL < HH - CELL; j++) {
-      const n = noise(i + 11, j + 5);
-      if (n < 0.24) tiers[Math.floor(n / 0.06)] += square(X + i * CELL + 3, Y + j * CELL + 6, 5);
-    }
-    const mid = (c + STRIPE / 2) * CELL;
-    tiers.forEach((path, k) => {
-      if (path) d.add(d.move(`<path d="${path}" fill="#2c2c36"/>`, { opacity: (t) => {
-        const centre = -340 + (t / dur) * (WW + 680);
-        return clamp((1 - Math.abs(mid - centre) / 340) * 4 - k);
-      } }));
-    });
-  }
-
-  // Halo: a dithered field whose density falls with distance, in six power tiers and three shimmer phases.
-  const LEVELS = 6, halo = new Map();
-  for (let j = 0; j * CELL < 470; j++) for (let i = 0; i * CELL < WW; i++) {
-    const px = X + i * CELL + CELL / 2, py = Y + j * CELL + CELL / 2;
-    let best = Infinity, who = 0;
-    boxes.forEach((box, k) => box.rects.forEach(([rx, ry]) => {
-      const dist = Math.hypot(Math.max(rx - px, 0, px - rx - S), Math.max(ry - py, 0, py - ry - S));
-      if (dist < best) { best = dist; who = k; }
-    }));
-    if (best < 1 || best > 150 || py > 500) continue;
-    const need = noise(i, j) / (1.05 * Math.exp(-best / 46) * clamp((500 - py) / 56));
-    if (need >= 1) continue;
-    const key = `${group[who]}|${Math.floor(need * LEVELS)}|${(i * 7 + j * 13) % 3}`;
-    halo.set(key, (halo.get(key) ?? '') + square(X + i * CELL + 2, Y + j * CELL + 2, 8));
-  }
-  for (const [key, path] of [...halo].sort()) {
-    const [g, k, phase] = key.split('|').map(Number);
-    const color = g ? (k < 2 ? '#8b45ff' : '#4c1d95') : (k < 2 ? '#a9a6c4' : '#4a4858');
-    d.add(d.move(`<path d="${path}" fill="${color}"/>`, { opacity: (t) => {
-      const on = clamp(level(g)(t) * LEVELS - k);
-      // Only the outer tiers shimmer, like gas moving in the tube.
-      const shimmer = k >= 2 ? 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(TAU * (t * 1.5 + phase / 3 + k * 0.13))) : 1;
-      return on * shimmer;
-    } }));
-  }
-
-  // Letters: unlit glass stays; the lit face is built from blue-noise sub-pixels so it can erode.
-  const BUCKETS = 8;
-  boxes.forEach((box, i) => {
-    // A solid black keyline separates the letters from the dithered glow.
-    d.add(`<path d="${box.rects.map(([rx, ry]) => square(rx, ry, S)).join('')}" fill="#000000" stroke="#000000" stroke-width="24"/>`);
-    d.add(`<path d="${box.rects.map(([rx, ry]) => square(rx, ry, S)).join('')}" fill="#2e2e37"/>`);
-    const parts = Array(BUCKETS).fill('');
-    box.rects.forEach(([rx, ry]) => {
-      for (let v = 0; v < 4; v++) for (let u = 0; u < 4; u++) {
-        const px = rx + u * SUB, py = ry + v * SUB;
-        parts[Math.floor(noise(Math.round(px / SUB), Math.round(py / SUB)) * BUCKETS)] += square(px, py, SUB);
-      }
-    });
-    const fill = i < 2 ? '#fbfaff' : '#a66bff';
-    parts.forEach((path, k) => d.add(d.move(`<path d="${path}" fill="${fill}" stroke="${fill}" stroke-width="0.6"/>`,
-      { opacity: (t) => (hold(t) > k / BUCKETS ? power[group[i]](t) * clamp(hold(t) * BUCKETS - k) : 0) })));
-  });
-
-  // The thing the plugin does, in the game's own type.
-  const chat = [
-    [[['[', MC.dgray], ['+', MC.green], ['] ', MC.dgray], ['Alex ', MC.gray], ['joined for the first time!', MC.green]], 2.7],
-    [[['[', MC.dgray], ['+', MC.green], ['] ', MC.dgray], ['Sam', MC.gray]], 3.5],
-    [[['[', MC.dgray], ['-', MC.red], ['] ', MC.dgray], ['Alex', MC.pink]], 4.6],
-  ];
-  chat.forEach(([spans, at], i) => d.add(d.move(d.mc(spans, W / 2, 530 + i * 56, { s: 4, anchor: 'middle' }),
-    { pos: (t) => [0, 20 * (1 - outExpo(span(t, at, 0.6)))], opacity: (t) => win(t, at, 6.9, 0.3) })));
-
-  caption(d, 'CONFIGURED IN YAML', 786);
-  d.add(d.text('Chat, titles, action bars, boss bars, holograms, particles, fireworks and sounds.', W / 2, 834, { ...note, size: 28, fill: C.meta, anchor: 'middle' }));
-  return { name: 'hero', d, duration: dur, start: 5 };
 }
 
 // ── Vanilla → NeON ──────────────────────────────────────────────────────────
@@ -255,7 +120,6 @@ export function beforeAfter() {
   }, compile().replace('<defs>', () => `<defs><image id="photo" x="0" y="0" width="${PHOTO_W}" height="${PHOTO_H}" href="data:image/jpeg;base64,${PHOTO}"/>`));
   return { name: 'before-after', d, duration: dur, start: 6.5, fps: 20, quality: 90 };
 }
-
 
 // ── Premium auto-centering: centric's method, measured with the real glyph advances ──
 // pad = round(target - ink / 2); spaces = pad / 4; the remainder is 1 px bold zero-width non-joiners.
@@ -371,13 +235,16 @@ export function centering() {
 
 // ── A small perspective camera for the world scenes ─────────────────────────
 function camera({ cx, cy, f, yaw = 0.6, elev = 0.32, dist = 8, lift = 1.2 }) {
-  return ([x, y, z]) => {
+  const project = ([x, y, z]) => {
     const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
     const y1 = y - lift;
     const y2 = y1 * Math.cos(elev) - z1 * Math.sin(elev), z2 = y1 * Math.sin(elev) + z1 * Math.cos(elev);
     const k = f / (dist - z2);
     return { x: cx + x1 * k, y: cy - y2 * k, k, z: z2 };
   };
+  // Where the reader stands: the point this projection sends to infinity.
+  project.eye = [dist * Math.sin(yaw) * Math.cos(elev), dist * Math.sin(elev) + lift, dist * Math.cos(yaw) * Math.cos(elev)];
+  return project;
 }
 const P = (p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
 const line3 = (cam, pts, stroke, width = 2, extra = '') =>
@@ -389,50 +256,101 @@ function floor(cam, r = 4) {
   return s;
 }
 const EYE = 1.62, DEG = Math.PI / 180;
-const SKIN = '#c98f6f', HAIR = '#5b3d2b', SHIRT = '#12a9a9', PANTS = '#463bc4';
-const tone = (hex, k) => '#' + [1, 3, 5].map((i) => Math.min(255, Math.round(parseInt(hex.slice(i, i + 2), 16) * k)).toString(16).padStart(2, '0')).join('');
+// The player's own skin (a classic, wide-arm 64x64 PNG kept out of git), read at build time. The compiler takes no
+// raster images, so each face is drawn as runs of same-colour skin pixels, shaded for the face's light.
+const SKIN_PNG = PNG.sync.read(readFileSync(new URL('./skin/player.png', import.meta.url)));
+const SHADE = { top: 1.12, front: 1, right: 0.82, left: 0.7, back: 0.62, bottom: 0.5 };
+const skinPixel = (x, y) => { const i = (y * SKIN_PNG.width + x) * 4; return [0, 1, 2, 3].map((k) => SKIN_PNG.data[i + k]); };
+const shadeHex = ([r, g, b], k) => '#' + [r, g, b].map((v) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0')).join('');
 /** Turn a point about the player's axis; pitch (positive = up) tips it about the neck first. */
 function place([x, y, z], yaw, pitch = 0, neck = 1.45) {
   const y1 = neck + (y - neck) * Math.cos(pitch) + z * Math.sin(pitch), z1 = z * Math.cos(pitch) - (y - neck) * Math.sin(pitch);
   return [x * Math.cos(yaw) + z1 * Math.sin(yaw), pitch ? y1 : y, -x * Math.sin(yaw) + z1 * Math.cos(yaw)];
 }
-/** One cuboid: back faces are culled, visible faces shaded by the side they are. */
-function cuboid(cam, [x0, y0, z0], [x1, y1, z1], colors, turn, decals = {}) {
-  const faces = {
-    front: [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], back: [[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]],
-    right: [[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], left: [[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]],
-    top: [[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]],
-  };
-  const light = { top: 1.12, front: 1, right: 0.82, left: 0.7, back: 0.62 };
-  const poly = (pts, fill) => `<path d="M${pts.map((v) => P(cam(turn(v)))).join('L')}Z" fill="${fill}"/>`;
-  return Object.entries(faces).map(([name, pts]) => {
-    const q = pts.map((v) => cam(turn(v)));
-    const area = q.reduce((a, v, i) => a + v.x * q[(i + 1) % 4].y - q[(i + 1) % 4].x * v.y, 0);
-    if (area >= 0) return '';
-    return poly(pts, tone(colors[name] ?? colors.all, light[name])) + (decals[name] ?? []).map(([quad, c]) => poly(quad, tone(c, light[name]))).join('');
-  }).join('');
-}
-function torso(cam, yaw) {
-  const turn = (v) => place(v, yaw);
-  const parts = [
-    [[-0.25, 0, -0.125], [-0.005, 0.75, 0.125], PANTS], [[0.005, 0, -0.125], [0.25, 0.75, 0.125], PANTS],
-    [[-0.25, 0.75, -0.125], [0.25, 1.45, 0.125], SHIRT],
-    [[-0.5, 0.75, -0.125], [-0.255, 1.45, 0.125], SKIN], [[0.255, 0.75, -0.125], [0.5, 1.45, 0.125], SKIN],
-  ];
-  const depth = ([a, b]) => cam(turn([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, 0])).z + (a[1] < 0.5 ? -10 : 0); // legs first
-  return parts.sort((a, b) => depth(a) - depth(b)).map(([a, b, c]) => cuboid(cam, a, b, { all: c }, turn)).join('');
-}
-function head(cam, yaw, pitch) {
-  const turn = (v) => place(v, yaw, pitch);
-  const front = (x0, y0, x1, y1, c) => [[[x0, y0, 0.251], [x1, y0, 0.251], [x1, y1, 0.251], [x0, y1, 0.251]], c];
-  const fringe = (x) => [[[x, 1.8, -0.25], [x, 1.8, 0.25], [x, 1.95, 0.25], [x, 1.95, -0.25]], HAIR];
-  return cuboid(cam, [-0.25, 1.45, -0.25], [0.25, 1.95, 0.25], { all: SKIN, top: HAIR, back: HAIR }, turn, {
-    front: [front(-0.25, 1.83, 0.25, 1.95, HAIR), front(-0.17, 1.68, -0.11, 1.74, '#ffffff'), front(-0.11, 1.68, -0.05, 1.74, '#31246b'),
-      front(0.05, 1.68, 0.11, 1.74, '#31246b'), front(0.11, 1.68, 0.17, 1.74, '#ffffff'), front(-0.09, 1.54, 0.09, 1.59, '#8a5340')],
-    right: [fringe(0.251)], left: [[[...fringe(-0.251)[0]].reverse(), HAIR]],
+const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+/** A box as the figure turns it: six outward planes, each pulled 0.002 blocks inside so that touching surfaces do not hide each other. */
+function solid(turn, min, max) {
+  const c = (i) => turn([i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]]);
+  const mid = c(0).map((v, k) => (v + c(7)[k]) / 2);
+  return [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]].map((f) => {
+    const a = c(f[0]), n0 = cross(sub(c(f[1]), a), sub(c(f[3]), a)), len = Math.hypot(...n0);
+    const sign = dot(n0, sub(a, mid)) < 0 ? -1 : 1, n = n0.map((v) => (sign * v) / len);
+    return { p: a.map((v, k) => v - 0.002 * n[k]), n };
   });
 }
-const rig = (cam, bodyYaw, headYaw, pitch) => torso(cam, bodyYaw) + head(cam, headYaw, pitch);
+/** Is point b hidden from a by the solid? Clips the segment a to b against each plane; b itself does not count. */
+function hidden(a, b, planes) {
+  let t0 = 0, t1 = 0.999;
+  for (const { p, n } of planes) {
+    const f = dot(n, sub(a, p)), s = dot(n, sub(b, a));
+    if (Math.abs(s) < 1e-12) { if (f > 0) return false; continue; }
+    const t = -f / s;
+    if (s > 0) t1 = Math.min(t1, t); else t0 = Math.max(t0, t);
+    if (t0 > t1) return false;
+  }
+  return true;
+}
+/** One face of a box: runs of same-colour skin pixels from the face's rectangle [U, V, W, H], mapped onto the projected face.
+ *  A texel is left out when one of the solids `occ` stands between the reader and it. */
+function skinFace(cam, turn, pts, [U, V, W, H], name, occ = []) {
+  const q = pts.map((v) => cam(turn(v)));
+  const area = q.reduce((acc, v, i) => acc + v.x * q[(i + 1) % 4].y - q[(i + 1) % 4].x * v.y, 0);
+  if (area >= 0) return ''; // back-facing
+  const [TL, TR, BL] = [q[3], q[2], q[0]];
+  const [A, B, D] = [pts[3], pts[2], pts[0]].map(turn); // the same three corners in figure space
+  const a = (TR.x - TL.x) / W, b = (TR.y - TL.y) / W, c = (BL.x - TL.x) / H, d = (BL.y - TL.y) / H;
+  const at = (x, y) => `${(TL.x + a * (x - U) + c * (y - V)).toFixed(2)} ${(TL.y + b * (x - U) + d * (y - V)).toFixed(2)}`;
+  const hiddenAt = (i, j) => occ.some((planes) => hidden(cam.eye, A.map((v, k) => v + ((i + 0.5) / W) * (B[k] - v) + ((j + 0.5) / H) * (D[k] - v)), planes));
+  const cell = (i, j) => { const px = skinPixel(U + i, V + j); return px[3] > 0 && !hiddenAt(i, j) ? px : null; };
+  const paint = new Map(), k = SHADE[name];
+  for (let j = 0; j < H; j++) {
+    for (let i = 0; i < W;) {
+      const px = cell(i, j);
+      if (!px) { i++; continue; }
+      let n = i + 1;
+      while (n < W) { const next = cell(n, j); if (!next || next.some((v, t) => v !== px[t])) break; n++; }
+      const hex = shadeHex(px, k), run = `M${at(U + i, V + j)}L${at(U + n, V + j)}L${at(U + n, V + j + 1)}L${at(U + i, V + j + 1)}Z`;
+      paint.set(hex, (paint.get(hex) ?? '') + run);
+      i = n;
+    }
+  }
+  // A hairline stroke in the same colour hides the seams between neighbouring runs.
+  return [...paint].map(([hex, path]) => `<path fill="${hex}" stroke="${hex}" stroke-width="0.6" d="${path}"/>`).join('');
+}
+/** A box in the classic skin layout: origin (u, v), size (w, h, depth), grown outwards by `grow` blocks. */
+function skinBox(cam, turn, [x0, y0, z0], [x1, y1, z1], [u, v, w, h, dp], grow = 0, occ = []) {
+  [x0, y0, z0, x1, y1, z1] = [x0 - grow, y0 - grow, z0 - grow, x1 + grow, y1 + grow, z1 + grow];
+  return [
+    [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [u + dp, v + dp, w, h], 'front'],
+    [[[x1, y0, z0], [x0, y0, z0], [x0, y1, z0], [x1, y1, z0]], [u + 2 * dp + w, v + dp, w, h], 'back'],
+    [[[x1, y0, z1], [x1, y0, z0], [x1, y1, z0], [x1, y1, z1]], [u + dp + w, v + dp, dp, h], 'right'],
+    [[[x0, y0, z0], [x0, y0, z1], [x0, y1, z1], [x0, y1, z0]], [u, v + dp, dp, h], 'left'],
+    [[[x0, y1, z1], [x1, y1, z1], [x1, y1, z0], [x0, y1, z0]], [u + dp, v, w, dp], 'top'],
+    [[[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]], [u + dp + w, v, w, dp], 'bottom'],
+  ].map(([pts, uv, name]) => skinFace(cam, turn, pts, uv, name, occ)).join('');
+}
+// The figure in blocks, with the classic skin's rectangles.
+const TORSO = [
+  { min: [-0.25, 0, -0.125], max: [-0.005, 0.75, 0.125], uv: [0, 16, 4, 12, 4] }, // right leg
+  { min: [0.005, 0, -0.125], max: [0.25, 0.75, 0.125], uv: [16, 48, 4, 12, 4] }, // left leg
+  { min: [-0.25, 0.75, -0.125], max: [0.25, 1.45, 0.125], uv: [16, 16, 8, 12, 4] }, // body
+  { min: [-0.5, 0.75, -0.125], max: [-0.255, 1.45, 0.125], uv: [40, 16, 4, 12, 4] }, // right arm
+  { min: [0.255, 0.75, -0.125], max: [0.5, 1.45, 0.125], uv: [32, 48, 4, 12, 4] }, // left arm
+];
+const HEAD = { min: [-0.25, 1.45, -0.25], max: [0.25, 1.95, 0.25], uv: [0, 0, 8, 8, 8] };
+const HAT = { ...HEAD, uv: [32, 0, 8, 8, 8], grow: 0.5 / 16 }; // the hat layer, half a pixel out
+/** The whole figure, body and head. Each one hides the texels of the other that stand behind it, so a head that dips
+ *  into the shoulders sinks into them, and a body turned away lets the head show in front. */
+function rig(cam, bodyYaw, headYaw, pitch) {
+  const tTurn = (v) => place(v, bodyYaw), hTurn = (v) => place(v, headYaw, pitch);
+  const bodySolids = TORSO.map((p) => solid(tTurn, p.min, p.max)), headSolid = solid(hTurn, HEAD.min, HEAD.max);
+  const depth = (p) => cam(tTurn([(p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, 0])).z + (p.min[1] < 0.5 ? -10 : 0); // legs first
+  const body = [...TORSO].sort((a, b) => depth(a) - depth(b)).map((p) => skinBox(cam, tTurn, p.min, p.max, p.uv, 0, [headSolid])).join('');
+  const head = skinBox(cam, hTurn, HEAD.min, HEAD.max, HEAD.uv, 0, bodySolids) + skinBox(cam, hTurn, HEAD.min, HEAD.max, HAT.uv, HAT.grow, bodySolids);
+  return body + head;
+}
 
 /** Show whichever pre-drawn pose matches time t: a flipbook, since path data cannot be tweened. */
 function flipbook(d, dur, keyAt, draw) {
@@ -464,8 +382,8 @@ function rotation(sim, dur, speed) {
 function playerAnimated(d, cam, sim, dur, speed) {
   const bodyYaw = rotation(sim, dur, speed);
   const snap = (v, q) => Math.round(v / q) * q;
-  return flipbook(d, dur, (t) => snap(bodyYaw(t), 4), (yaw) => torso(cam, yaw * DEG))
-    + flipbook(d, dur, (t) => `${snap(sim.look(t)[0], 4)},${snap(sim.look(t)[1], 5)}`, (key) => { const [y, p] = key.split(',').map(Number); return head(cam, y * DEG, p * DEG); });
+  return flipbook(d, dur, (t) => [snap(bodyYaw(t), 4), snap(sim.look(t)[0], 4), snap(sim.look(t)[1], 5)].join(','),
+    (key) => { const [b, y, pit] = key.split(',').map(Number); return rig(cam, b * DEG, y * DEG, pit * DEG); });
 }
 /** A TextDisplay: centred lines on the translucent backing Minecraft draws, anchored at (0,0). */
 function textDisplay(d, lines, s) {
@@ -605,7 +523,7 @@ export function orbit() {
   for (let k = 8; k >= 1; k--) {
     d.add(d.move(`<circle r="${(9 - k * 0.7).toFixed(1)}" fill="#a78bfa"/>`, { pos: (t) => { const p = holo(t - k * 0.06); return [p.x, p.y]; }, opacity: () => 0.75 * (1 - k / 9) }));
   }
-  d.add(d.move(d.move(textDisplay(d, [[['✧ NeON ✧', MC.pink]], [['Welcome, Alex', MC.aqua]]], 4), { scale: (t) => holo(t).k / cam([0, EYE, 0]).k }),
+  d.add(d.move(d.move(textDisplay(d, [[['✧ NeON ✧', MC.pink]], [['Welcome, xHue', MC.aqua]]], 4), { scale: (t) => holo(t).k / cam([0, EYE, 0]).k }),
     { pos: (t) => [holo(t).x, holo(t).y] }));
   d.add(rect(80, 846, 16, 16, MC.yellow), d.text('Crosshair target', 108, 863, { ...note, fill: MC.gray }),
     rect(380, 846, 16, 16, '#a78bfa'), d.text('Hologram, easing along the arc', 408, 863, { ...note, fill: MC.gray }));
@@ -620,7 +538,6 @@ export function orbit() {
   needle(1324, 245, 58, (t) => Math.PI / 2 - bodyYaw(t) * RAD, C.muted, 16);
   needle(1324, 245, 92, (t) => Math.PI / 2 - sim.at(t).tYaw, '#ca8a04', 3, '8 8');
   needle(1324, 245, 92, (t) => Math.PI / 2 - sim.at(t).yaw, C.brand, 7);
-  d.add(d.text('Body follows past 50°', 1324, 350, { ...note, size: 23, fill: C.meta, anchor: 'middle' }));
 
   panel(378, 290, 'Pitch lock, seen from the side');
   const px = 1200, py = 540, PR = 190;

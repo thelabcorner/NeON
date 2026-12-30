@@ -1,4 +1,4 @@
-// Builds the Modrinth page assets: self-contained SVG sources -> animated WebP + stills.
+// Builds the Modrinth page assets except the hero and icons (see build3d.mjs): self-contained SVG sources -> animated WebP + stills.
 // Usage: npm install && npm run build   (paths to SIEVE, PHASOR, glyphbook and a Minecraft client JAR are in package.json)
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -22,7 +22,6 @@ const brandIcon = (i) => (c) => `<path fill="${c}" d="${i.path}"/>`;
 const issueIcon = (c) => `<g fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.5" fill="${c}"/></g>`;
 
 const builders = [
-  panels.hero,
   () => button('btn-github', 'GitHub', brandIcon(siGithub), true),
   () => button('btn-issues', 'Issues', issueIcon, false),
   () => button('btn-kofi', 'Ko-fi', brandIcon(siKofi), false),
@@ -33,7 +32,7 @@ for (const dir of ['src', 'webp', 'still', '.frames']) mkdirSync(out(dir), { rec
 const only = process.env.ONLY?.split(',');
 // One process per asset: a single long-lived run exits without an error part-way through.
 if (!only) {
-  const names = ['hero', 'btn-github', 'btn-issues', 'btn-kofi', 'before-after', 'auto-center', 'minimessage', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds'];
+  const names = ['btn-github', 'btn-issues', 'btn-kofi', 'before-after', 'auto-center', 'minimessage', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds'];
   const run = (name) => spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, ONLY: name } }).status === 0;
   // A child occasionally dies without an error on this machine; retry before reporting it.
   const failed = names.filter((name) => ![1, 2, 3].some(() => run(name)));

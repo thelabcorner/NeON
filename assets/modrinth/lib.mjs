@@ -54,6 +54,8 @@ const VERSION = '1.21.4';
 const providers = model.profile(VERSION).fonts.default.providers;
 const jar = readFileSync(clientJar);
 const entries = new Map(readZip(jar).map((e) => [e.name, e]));
+/** A texture from the local client jar. Read at build time only; never copied into the repo. */
+export const texture = (path) => PNG.sync.read(Buffer.from(extract(jar, entries.get(`assets/minecraft/textures/${path}.png`))));
 const sheets = new Map();
 const glyphCache = new Map();
 export function glyph(cp) {

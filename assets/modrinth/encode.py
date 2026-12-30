@@ -17,5 +17,6 @@ lossless = quality == "lossless"
 frames[0].save(
     target, save_all=True, append_images=frames[1:], duration=durations, loop=0,
     lossless=lossless, quality=100 if lossless else int(quality), method=4,
-    minimize_size=True, allow_mixed=not lossless,
+    # Either way: no periodic keyframes. minimize_size also searches harder, which only pays off when lossless.
+    **({"minimize_size": True} if lossless else {"allow_mixed": True, "kmin": 9998, "kmax": 9999}),
 )
