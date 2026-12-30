@@ -968,29 +968,102 @@ function shapePoints(type, count, seed) {
   }
   return pts;
 }
+// Minecraft's firework rocket item, the 16x16 texture from minecraft-fireworks.svg. '.' is transparent.
+const ROCKET = [
+  '................',
+  '......k.........',
+  '.....kRr........',
+  '....kRkkr.......',
+  '....kRkrr.......',
+  '.....wgb........',
+  '.....ggB........',
+  '.....gwB........',
+  '.....wwb........',
+  '.....wgb........',
+  '.....ggB........',
+  '.....gwB........',
+  '.....BBb..cc....',
+  '......c..c......',
+  '.......cc.......',
+  '................',
+];
+const ROCKET_COLOURS = { k: '#843B1B', R: '#994B29', r: '#6D3117', w: '#F4F4F4', g: '#BE2828', b: '#AB1C1C', B: '#D2D2D2', c: '#2D1409' };
+const ROCKET_SCALE = 3;
+// Centred on texture pixel (8, 8) so the flight path runs through the middle of the rocket.
+// Anchored on the middle of the striped body (texture x 6.5, y 7.5): that is the point the path and sparks are drawn from.
+const rocketSprite = (s) => ROCKET.map((row, y) => [...row].map((c, x) => (c === '.' ? '' : rect(Math.round((x - 6.5) * s), Math.round((y - 7.5) * s), s, s, ROCKET_COLOURS[c], 0, 'shape-rendering="crispEdges"'))).join('')).join('');
+const TPS = 20; // game ticks per second
+const PX = 14; // panel pixels per block
+const SPARK_LIFE = 24; // ticks a spark lives before it has faded out
+const SPARK_GRAVITY = 0.012 * PX; // px per tick squared, approximate
+// FireworkRocketEntity, checked against the 1.21.4 client bytecode (not a wiki summary):
+// launch velocity (triangle(0, 0.002297), 0.05, triangle(0, 0.002297)); fuse = 10 * (flight + 1) + nextInt(6) + nextInt(7) ticks.
+// Each tick: horizontal velocity * 1.15 (1.0 against a wall), vertical velocity + 0.04, then the position moves by the new velocity.
+// The rocket detonates on tick fuse + 1 and spawns one firework spark per tick on its own position.
+// Only x is kept for the 2D view; z drift is dropped.
+function rocketFlight(flight, seed) {
+  const boom = 10 * (flight + 1) + Math.floor(hash(seed + 11) * 6) + Math.floor(hash(seed + 13) * 7) + 1;
+  let vx = 0.002297 * (hash(seed + 17) - hash(seed + 19)), vy = 0.05, x = 0, y = 0;
+  const path = [[0, 0]], vys = [vy];
+  for (let k = 1; k <= boom; k++) {
+    vx *= 1.15;
+    vy += 0.04;
+    x += vx;
+    y += vy;
+    path.push([x * PX, -y * PX]);
+    vys.push(vy);
+  }
+  return { path, vy: vys, boom };
+}
 export function fireworks() {
-  const W = 1600, H = 940, dur = 8;
+  const W = 1600, H = 940, dur = 9;
   const d = doc(W, H, 'Join fireworks in cyan and pink with trail and flicker, plus the five firework shapes.', dur);
   d.add(card(W, H), rect(48, 48, 1504, 752, C.game, 16));
   for (let i = 0; i < 70; i++) d.add(rect(70 + hash(i * 2) * 1460, 70 + hash(i * 2 + 1) * 470, 3, 3, C.grid));
 
-  const burst = ({ x, y, from, at, type, count, radius, size, seed, life = 2.2 }) => {
-    // Rocket with a trail.
-    for (let k = 0; k < 7; k++) {
-      const q = (t) => span(t - k * 0.035, at, 0.8);
-      d.add(d.move(rect(-size / 2, -size / 2, size, size, k ? '#a1a1aa' : '#ffffff'), {
-        pos: (t) => [x, from + (y - from) * (1 - (1 - q(t)) ** 2)],
-        opacity: (t) => (q(t) > 0 && q(t) < 1 ? 1 - k / 8 : 0),
+  const burst = ({ x, from, at, type, count, radius, size, seed, life = 2.2, flight = 1 }) => {
+    const fly = rocketFlight(flight, seed);
+    const tickAt = (t) => (t - at) * TPS;
+    const place = (tick) => {
+      const i = Math.min(Math.floor(tick), fly.boom), j = Math.min(i + 1, fly.boom), f = i === j ? 0 : tick - i;
+      const [ax, ay] = fly.path[i], [bx, by] = fly.path[j];
+      return [x + ax + (bx - ax) * f, from + ay + (by - ay) * f];
+    };
+    // The rocket: the Minecraft firework item, moved along the simulated path.
+    d.add(d.move(rocketSprite(ROCKET_SCALE), {
+      pos: (t) => place(clamp(tickAt(t), 0, fly.boom)),
+      opacity: (t) => (tickAt(t) >= 0 && tickAt(t) < fly.boom ? 1 : 0),
+    }));
+    // Exhaust: one spark per tick from the bottom of the stick (the nozzle), not the middle of the body.
+    // Each spark drifts sideways, falls a little as it fades, and gets a slightly different size and grey.
+    const nozzle = [(7.5 - 6.5) * ROCKET_SCALE, (14 - 7.5) * ROCKET_SCALE];
+    const GREYS = ['#f4f4f5', '#d4d4d8', '#a1a1aa'];
+    for (let k = 1; k <= fly.boom; k++) {
+      const [px, py] = fly.path[k];
+      const sideways = (hash(seed * 97 + k) - 0.5) * 0.12 * PX; // px per tick
+      const rise = -0.5 * fly.vy[k] * PX; // px per tick, downwards
+      const size = 5 + Math.floor(hash(seed * 53 + k) * 3);
+      const grey = GREYS[Math.floor(hash(seed * 31 + k) * GREYS.length)];
+      const age = (t) => tickAt(t) - k;
+      const spark = (t) => {
+        const a = clamp(age(t), 0, SPARK_LIFE);
+        return [x + px + nozzle[0] + sideways * a, from + py + nozzle[1] + rise * a + 0.5 * SPARK_GRAVITY * a * a];
+      };
+      d.add(d.move(rect(-size / 2, -size / 2, size, size, grey, 0, 'shape-rendering="crispEdges"'), {
+        pos: spark,
+        opacity: (t) => (age(t) >= 0 && age(t) < SPARK_LIFE ? (1 - age(t) / SPARK_LIFE) ** 1.5 : 0),
       }));
     }
-    const boom = at + 0.8;
-    d.add(d.move(rect(-size * 2, -size * 2, size * 4, size * 4, '#ffffff'), { pos: () => [x, y], opacity: (t) => (t >= boom ? 1 - span(t, boom, 0.18) : 0) }));
+    const [bx, by] = fly.path[fly.boom];
+    const boom = at + fly.boom / TPS;
+    const cx = x + bx, cy = from + by;
+    d.add(d.move(rect(-size * 2, -size * 2, size * 4, size * 4, '#ffffff'), { pos: () => [cx, cy], opacity: (t) => (t >= boom ? 1 - span(t, boom, 0.18) : 0) }));
     shapePoints(type, count, seed).forEach(([px, py], i) => {
       const first = i % 2 ? CYAN : PINK, fade = i % 2 ? PINK : CYAN;
       const age = (t) => (t - boom) / life;
       const where = (lag) => (t) => {
         const a = clamp(age(t - lag)), e = 1 - Math.exp(-6 * a);
-        return [x + px * radius * e, y + py * radius * e + 0.55 * radius * a * a];
+        return [cx + px * radius * e, cy + py * radius * e + 0.55 * radius * a * a];
       };
       const flick = (t) => (age(t) > 0.55 && Math.floor(t * 15 + i) % 3 === 0 ? 0.2 : 1);
       const alive = (t) => (age(t) > 0 && age(t) < 1 ? (1 - age(t) ** 3) * flick(t) : 0);
@@ -999,11 +1072,11 @@ export function fireworks() {
       if (size > 9 && i % 2 === 0) d.add(d.move(rect(-size / 4, -size / 4, size / 2, size / 2, first), { pos: where(0.1), opacity: (t) => alive(t) * 0.5 }));
     });
   };
-  burst({ x: 800, y: 300, from: 620, at: 0.2, type: 'BALL_LARGE', count: 96, radius: 225, size: 12, seed: 3, life: 2.8 });
+  burst({ x: 800, from: 620, at: 0.2, type: 'BALL_LARGE', count: 96, radius: 225, size: 12, seed: 3, life: 2.8 });
   const shapes = ['BALL', 'BALL_LARGE', 'BURST', 'CREEPER', 'STAR'];
   shapes.forEach((type, i) => {
     const x = 200 + i * 300;
-    burst({ x, y: 620, from: 752, at: 3.1 + i * 0.5, type, count: type === 'CREEPER' ? 20 : 30, radius: type === 'BALL' ? 55 : type === 'CREEPER' ? 80 : 90, size: type === 'CREEPER' ? 18 : 9, seed: 40 + i, life: 1.9 });
+    burst({ x, from: 752, at: 3.1 + i * 0.5, type, count: type === 'CREEPER' ? 20 : 30, radius: type === 'BALL' ? 55 : type === 'CREEPER' ? 80 : 90, size: type === 'CREEPER' ? 18 : 9, seed: 40 + i, life: 1.9 });
     d.add(d.move(d.mc(type, x, 760, { s: 3, anchor: 'middle', fill: MC.gray }), { opacity: (t) => 0.8 + 0.2 * win(t, 3.9 + i * 0.5, 5.0 + i * 0.5) }));
   });
   d.add(rect(76, 76, 330, 52, '#27272a', 10), d.text('NO SELF-DAMAGE', 241, 111, { ...badge, fill: MC.green, anchor: 'middle' }));
