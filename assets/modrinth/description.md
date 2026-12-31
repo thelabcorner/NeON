@@ -2,11 +2,7 @@
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/hero.webp" width="100%" alt="NeON's join hologram floating around a player who has just joined. Join and leave events for Paper, configured in YAML.">
 
-<p align="center">
-  <a href="https://github.com/thelabcorner/NeON"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/btn-github.webp" width="97" alt="GitHub"></a>
-  <a href="https://github.com/thelabcorner/NeON/issues"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/btn-issues.webp" width="94" alt="Issues"></a>
-  <a href="https://ko-fi.com/xhue"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/btn-kofi.webp" width="83" alt="Ko-fi"></a>
-</p>
+<p align="center"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/links-cap-left.webp" width="31.06%" alt=""><a href="https://github.com/thelabcorner/NeON"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/links-github.webp" width="13.49%" alt="GitHub"></a><a href="https://github.com/thelabcorner/NeON/issues"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/links-issues.webp" width="13.12%" alt="Issues"></a><a href="https://ko-fi.com/xhue"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/links-kofi.webp" width="10.27%" alt="Ko-fi"></a><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/links-cap-right.webp" width="31.06%" alt=""></p>
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/before-after.webp" width="100%" alt="Vanilla join and leave messages beside a centred NeON chat block.">
 

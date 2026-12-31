@@ -9,22 +9,51 @@ import { PNG } from 'pngjs';
 import { C, doc, rect, out, FPS } from './lib.mjs';
 import * as panels from './panels.mjs';
 
-function button(name, label, icon, primary) {
-  const t = { family: 'inter', wght: 500, size: 28 };
-  const W = Math.ceil((doc(1, 1, label).measure(label, t) + 100) / 2) * 2, H = 76;
-  const d = doc(W, H, label);
-  const fg = primary ? '#ffffff' : C.ink;
-  d.add(rect(1, 1, W - 2, H - 2, primary ? C.game : '#ffffff', 16, `stroke="${primary ? '#52525b' : '#d4d4d8'}" stroke-width="2"`));
-  d.add(`<g transform="translate(28 22) scale(${32 / 24})">${icon(fg)}</g>`, d.text(label, 72, 48, { ...t, fill: fg }));
-  return { name, d, duration: 0 };
-}
 const brandIcon = (i) => (c) => `<path fill="${c}" d="${i.path}"/>`;
 const issueIcon = (c) => `<g fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.5" fill="${c}"/></g>`;
 
+// The three project links as one white card, cut into five strips at the card's own coordinates. The description lays the
+// strips out in a row (see description.md): each button's strip is a link, the two end caps are plain. Modrinth strips CSS
+// positioning and browsers do not scale image maps, so one image with clickable regions cannot stay aligned at every width.
+const LINK_TEXT = { family: 'inter', wght: 500, size: 28 };
+const LINK_H = 76, LINK_PAD = 46, LINK_GAP = 24, LINK_W = 1600, LINK_CARD_H = LINK_H + 2 * LINK_PAD;
+const LINKS = [
+  { label: 'GitHub', icon: brandIcon(siGithub), primary: true },
+  { label: 'Issues', icon: issueIcon, primary: false },
+  { label: 'Ko-fi', icon: brandIcon(siKofi), primary: false },
+];
+/** Each button's box in card pixels, centred with the same measured widths as before. */
+function linkLayout() {
+  const widths = LINKS.map(({ label }) => Math.ceil((doc(1, 1, label).measure(label, LINK_TEXT) + 100) / 2) * 2);
+  let x = (LINK_W - (widths.reduce((a, b) => a + b, 0) + LINK_GAP * (LINKS.length - 1))) / 2;
+  return LINKS.map((link, i) => { const box = { ...link, x, w: widths[i] }; x += widths[i] + LINK_GAP; return box; });
+}
+function drawLinkCard(d, boxes) {
+  d.add(rect(1, 1, LINK_W - 2, LINK_CARD_H - 2, '#ffffff', 24, `stroke="${C.border}" stroke-width="2"`));
+  for (const { label, icon, primary, x, w } of boxes) {
+    const fg = primary ? '#ffffff' : C.ink;
+    d.add(rect(x + 1, LINK_PAD + 1, w - 2, LINK_H - 2, primary ? C.game : '#ffffff', 16, `stroke="${primary ? '#52525b' : '#d4d4d8'}" stroke-width="2"`));
+    d.add(`<g transform="translate(${x + 28} ${LINK_PAD + 22}) scale(${32 / 24})">${icon(fg)}</g>`, d.text(label, x + 72, LINK_PAD + 48, { ...LINK_TEXT, fill: fg }));
+  }
+}
+/** A strip of the whole card: the viewBox origin keeps the card's own coordinates, so strips join without seams. */
+function linkStrip(name, span) {
+  const boxes = linkLayout();
+  const [x0, x1] = span(boxes);
+  const d = doc(x1 - x0, LINK_CARD_H, name, 0, [x0, 0]);
+  drawLinkCard(d, boxes);
+  return { name, d, duration: 0 };
+}
+const linkStrips = [
+  ['links-cap-left', (b) => [0, b[0].x]],
+  ['links-github', (b) => [b[0].x, b[1].x]],
+  ['links-issues', (b) => [b[1].x, b[2].x]],
+  ['links-kofi', (b) => [b[2].x, b[2].x + b[2].w]],
+  ['links-cap-right', (b) => [b[2].x + b[2].w, LINK_W]],
+];
+
 const builders = [
-  () => button('btn-github', 'GitHub', brandIcon(siGithub), true),
-  () => button('btn-issues', 'Issues', issueIcon, false),
-  () => button('btn-kofi', 'Ko-fi', brandIcon(siKofi), false),
+  ...linkStrips.map(([name, span]) => () => linkStrip(name, span)),
   panels.beforeAfter, panels.centering, panels.minimessage, panels.titles, panels.actionbars, panels.holograms, panels.orbit, panels.particles, panels.fireworks, panels.sounds,
 ];
 
@@ -32,7 +61,7 @@ for (const dir of ['src', 'webp', 'still', '.frames']) mkdirSync(out(dir), { rec
 const only = process.env.ONLY?.split(',');
 // One process per asset: a single long-lived run exits without an error part-way through.
 if (!only) {
-  const names = ['btn-github', 'btn-issues', 'btn-kofi', 'before-after', 'auto-center', 'minimessage', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds'];
+  const names = ['links-cap-left', 'links-github', 'links-issues', 'links-kofi', 'links-cap-right', 'before-after', 'auto-center', 'minimessage', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds'];
   const run = (name) => spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, ONLY: name } }).status === 0;
   // A child occasionally dies without an error on this machine; retry before reporting it.
   const failed = names.filter((name) => ![1, 2, 3].some(() => run(name)));
