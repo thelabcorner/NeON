@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>NeON — Modrinth page preview</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ground: #f4f4f5;
+      --surface: #fff;
+      --line: #e4e4e7;
+      --ink: #09090b;
+      --body: #52525b;
+      --muted: #71717a;
+      --accent: #5a00ff;
+      --radius: 12px;
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--ground); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--ground);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .topbar { min-height: 58px; background: #fff; border-bottom: 1px solid var(--line); }
+    .topbar-inner {
+      width: min(100% - 32px, 1080px);
+      min-height: 58px;
+      margin: auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand { font-size: 20px; font-weight: 750; letter-spacing: -.055em; }
+    .brand span { color: var(--accent); }
+    .crumb { padding-left: 12px; border-left: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+    .live { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; color: var(--body); font-size: 12px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
+    main { width: min(100% - 32px, 1040px); margin: 24px auto 64px; }
+    .bar {
+      margin: 0 0 16px;
+      padding: 12px 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--body);
+      font-size: 13px;
+    }
+
+    /* The description column: white, like the Modrinth page's body text. */
+    .desc {
+      padding: 28px 32px 40px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    .desc a { color: var(--accent); text-decoration: none; }
+    .desc a:hover { text-decoration: underline; }
+    .desc h1 { margin: 8px 0 10px; font-size: 40px; line-height: 1.1; letter-spacing: -.04em; font-weight: 750; }
+    .desc h2 {
+      margin: 32px 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 26px;
+      letter-spacing: -.025em;
+      font-weight: 700;
+    }
+    .desc p { margin: 0 0 12px; }
+    .desc ol, .desc ul { margin: 0 0 12px; padding-left: 24px; }
+    .desc li { margin: 4px 0; }
+    .desc hr { border: 0; border-top: 1px solid var(--line); margin: 28px 0; }
+    .desc blockquote { margin: 12px 0; padding: 6px 14px; border-left: 3px solid var(--line); color: var(--body); }
+    .desc code {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #f4f4f5;
+      font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+      font-size: .9em;
+    }
+    .desc pre { margin: 10px 0 12px; padding: 12px 14px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; background: #fafafa; }
+    .desc pre code { padding: 0; background: none; font-size: 14px; }
+    .desc table { width: 100%; margin: 12px 0 16px; border-collapse: collapse; font-size: 14px; }
+    .desc th, .desc td { padding: 8px 10px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+    .desc th { background: #fafafa; font-weight: 650; }
+    .desc table.modules th:nth-child(-n+3):not(:first-child), .desc table.modules td:nth-child(-n+3):not(:first-child) { text-align: center; }
+    .desc table.modules td:nth-child(-n+3):not(:first-child) { white-space: nowrap; }
+    .desc details { margin: 12px 0; padding: 10px 16px 14px; border: 1px solid var(--line); border-radius: 10px; }
+    .desc summary { cursor: pointer; font-size: 17px; }
+    .desc details > table { margin-top: 10px; }
+    .desc details > br { display: none; }
+
+    /* Panels: full width, stacked with the same 16px rhythm the description uses between images. */
+    .art { display: block; width: 100%; height: auto; margin: 0 0 16px; background: #fff; }
+    a.block { display: block; }
+    .links { margin: 0 0 16px; text-align: center; font-size: 0; line-height: 0; }
+    .links img { display: inline-block; height: auto; vertical-align: top; }
+    .center { text-align: center; }
+    .spacer { height: 80px; }
+    .badges { margin: 0; }
+    .badges img { height: 20px; width: auto; vertical-align: middle; margin: 0 2px; }
+
+    .footer-note { margin: 18px 0 0; color: var(--muted); text-align: center; font-size: 12px; }
+    @media (max-width: 640px) {
+      main { width: min(100% - 20px, 1040px); margin-top: 12px; }
+      .topbar-inner { width: min(100% - 20px, 1080px); }
+      .desc { padding: 18px 16px 28px; }
+      .desc h1 { font-size: 32px; }
+      .desc h2 { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">Ne<span>ON</span></div>
+      <div class="crumb">Modrinth description preview</div>
+      <div class="live"><span class="dot"></span>Working-tree assets</div>
+    </div>
+  </header>
+  <main>
+    <div class="bar">Mirrors <code>description.md</code> in this folder, in the same order. Panels load from <code>./webp</code>. Refresh this page to reload them.</div>
+    <article class="desc">
+      <img class="art" data-src="./webp/hero.webp" alt="NeON's join hologram floating around a player who has just joined. Join and leave events for Paper, configured in YAML. Runs on Paper, Purpur, Folia and Spigot." fetchpriority="high">
+
+      <div class="links">
+        <img class="link" data-src="./webp/links-cap-left.webp" width="20.73%" alt="divider"><a href="https://github.com/thelabcorner/NeON"><img class="link" data-src="./webp/links-github.webp" width="12.00%" alt="GitHub"></a><a href="https://modrinth.com/mod/neonwelcome/version/1.2-SNAPSHOT"><img class="link" data-src="./webp/links-release.webp" width="22.15%" alt="Latest release"></a><a href="https://github.com/thelabcorner/NeON/issues"><img class="link" data-src="./webp/links-issues.webp" width="13.12%" alt="Issues"></a><a href="https://ko-fi.com/xhue"><img class="link" data-src="./webp/links-kofi.webp" width="10.27%" alt="Ko-fi"></a><img class="link" data-src="./webp/links-cap-right.webp" width="20.73%" alt="divider">
+      </div>
+
+      <img class="art" data-src="./webp/holograms.webp" alt="On join a bossbar appears and a hologram follows the crosshair; on leave a hologram stays where the player logged out." loading="lazy">
+      <img class="art" data-src="./webp/orbit.webp" alt="The tracking hologram orbits a sphere around the player, with pitch locked between 40 degrees up and 25 down." loading="lazy">
+      <img class="art" data-src="./webp/particles.webp" alt="Join particles are seen by the joining player; leave particles are seen by everyone." loading="lazy">
+      <img class="art" data-src="./webp/before-after.webp" alt="Vanilla join and leave messages beside a centred NeON chat block." loading="lazy">
+      <img class="art" data-src="./webp/auto-center.webp" alt="Premium auto-centering: every chat line is measured and padded to within half a pixel of the centre." loading="lazy">
+      <img class="art" data-src="./webp/minimessage.webp" alt="MiniMessage support: hover text, clickable commands, copy to clipboard, links, colour blends, rainbow, hex, legacy codes and PlaceholderAPI." loading="lazy">
+      <a class="block" href="https://wiki.placeholderapi.com/users/placeholder-list/"><img class="art" data-src="./webp/placeholders.webp" alt="PlaceholderAPI in NeON: a join message typed in YAML, resolved live in chat for each player. Click to open the placeholder list." loading="lazy"></a>
+      <img class="art" data-src="./webp/motd.webp" alt="Server list MOTD: colour and format tags, player-count rules, icons, virtual hosts and colour downsampling for older clients. An IP that joined before is greeted by name and can show a PlaceholderAPI value, and a new address gets its own welcome or Guest." loading="lazy">
+      <img class="art" data-src="./webp/heads.webp" alt="Heads in your messages: player heads and sprites inside chat text, shown beside the config line. Needs Paper 1.21.9 or newer." loading="lazy">
+      <img class="art" data-src="./webp/titles.webp" alt="Titles and subtitles for the joining player, for everyone else and on leave, with a one second fade in and out." loading="lazy">
+      <img class="art" data-src="./webp/actionbars.webp" alt="Action bar messages for the joining player, for everyone else and on leave." loading="lazy">
+      <img class="art" data-src="./webp/bossbars.webp" alt="Boss bars: every colour and overlay, count-up and count-down with and without easing, the replacement rules." loading="lazy">
+      <img class="art" data-src="./webp/effects.webp" alt="Join potion effects such as speed, jump boost and night vision appear for the joining player, with each effect's bubbles when particles are on." loading="lazy">
+      <img class="art" data-src="./webp/rows.webp" alt="3D hologram rows: spinning heads and items and floating blocks between text lines. Needs HologramLib and PacketEvents." loading="lazy">
+      <img class="art" data-src="./webp/nametags.webp" alt="Packet nametags: a stranger sees two rows on a player, a clanmate sees three with the clan row, and the health row drops out at 10 or below so the stack moves down. Needs PacketEvents." loading="lazy">
+      <img class="art" data-src="./webp/skins.webp" alt="Named skins: list a skin once in skins.yml and use it for 3D heads and inline heads. PNG files upload to MineSkin once and are cached." loading="lazy">
+      <img class="art" data-src="./webp/toasts.webp" alt="Achievement toasts on join or from announcements, with task, goal or challenge frames, any item as the icon and two lines of your own. Needs PacketEvents." loading="lazy">
+      <img class="art" data-src="./webp/fireworks.webp" alt="Join fireworks in your colours and shape, or random." loading="lazy">
+      <img class="art" data-src="./webp/sounds.webp" alt="Join and leave note block sounds shown as closed captions." loading="lazy">
+      <img class="art" data-src="./webp/announcements.webp" alt="An announcements timeline with four timer lanes. Each clip lists its actions as icon chips, from chat and title to boss bar, toast, hologram, sound and firework, and each sound shows a live waveform with the sound it plays. The clips then flow into announcements.yml, where each entry plays in the game view, and back to the timeline." loading="lazy">
+      <img class="art" data-src="./webp/welcome.webp" alt="/welcome: the sender greets the most recent joiner in chat. First joins and returning joins each have their own list, a personal message replaces the returning list, a line is not reused for five minutes, and an offline or hidden joiner gets no greeting." loading="lazy">
+      <img class="art" data-src="./webp/textanimations-surfaces.webp" alt="Text animations on the title and subtitle, action bar, boss bar and /neon animation surfaces, each showing a sample token." loading="lazy">
+      <img class="art" data-src="./webp/textanimations-tokens-1.webp" alt="Animate tokens flash, pulse, scroll, scrolltext, type, randomcolor and rainbow, each with its syntax and a live sample." loading="lazy">
+      <img class="art" data-src="./webp/textanimations-tokens-2.webp" alt="Animate tokens bounce, wave, shimmer, scramble, randompick, randomnumber and randomtext, and which text is left static." loading="lazy">
+      <img class="art" data-src="./webp/textanimations-timing.webp" alt="How often each surface sends a frame for a token, and the rules for animate tokens." loading="lazy">
+      <img class="art" data-src="./webp/editor.webp" alt="The in-game editor opened with /neon config: edit a private draft, review, and save with YAML comments kept." loading="lazy">
+      <img class="art" data-src="./webp/whereitruns.webp" alt="Where each NeON feature runs: joins, leaves, announcements, broadcasts and other commands, with the off-by-default features and filters marked, and where each setting lives in the in-game editor." loading="lazy">
+      <a class="block" href="https://thelabcorner.github.io/glyphbook/"><img class="art" data-src="./webp/glyphbook.webp" alt="Glyphbook: Minecraft Unicode Emoji Database. Every supported unicode glyph and emoji that Minecraft supports, copy-pastable into chat. You may find it handy. Unofficial, and not affiliated with Mojang or Microsoft." loading="lazy"></a>
+
+      <div class="spacer" aria-hidden="true"></div>
+
+      <div class="center">
+        <h1>NeON</h1>
+        <p>Join &amp; leave effects for Paper / Spigot. Everything in <code>config.yml</code>.</p>
+        <p class="badges">
+          <a href="https://github.com/thelabcorner/NeON"><img src="https://img.shields.io/badge/Source-GitHub-181717?style=flat-square&amp;logo=github" alt="GitHub"></a>
+          <a href="https://github.com/thelabcorner/NeON"><img src="https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-555555?style=flat-square" alt="License"></a>
+          <a href="https://ko-fi.com/xhue"><img src="https://img.shields.io/badge/Support-Ko--fi-FF5E5B?style=flat-square&amp;logo=kofi&amp;logoColor=white" alt="Ko-fi"></a>
+        </p>
+      </div>
+
+      <hr>
+
+      <h2>Modules</h2>
+      <table class="modules">
+        <thead><tr><th>Module</th><th>Join</th><th>Leave</th><th>Scope</th></tr></thead>
+        <tbody>
+          <tr><td><b>Chat</b></td><td>✓</td><td>✓</td><td>Global · First join override</td></tr>
+          <tr><td><b>MOTD</b></td><td>✓</td><td>—</td><td>Player only</td></tr>
+          <tr><td><b>Titles &amp; Subtitles</b></td><td>✓</td><td>✓</td><td>Player / Global (leave: global)</td></tr>
+          <tr><td><b>Action Bars</b></td><td>✓</td><td>✓</td><td>Player / Global (leave: global)</td></tr>
+          <tr><td><b>Boss Bars</b></td><td>✓</td><td>✓</td><td>Player / Global (leave: global)</td></tr>
+          <tr><td><b>Achievement Toasts</b></td><td>✓</td><td>—</td><td>Requires PacketEvents</td></tr>
+          <tr><td><b>Holograms</b></td><td>✓</td><td>✓</td><td>Static, tracking, bouncing (leave: static at logout)</td></tr>
+          <tr><td><b>Sounds</b></td><td>✓</td><td>✓</td><td>Player / Global</td></tr>
+          <tr><td><b>Particles</b></td><td>✓</td><td>✓</td><td>Player (join) · Global (leave)</td></tr>
+          <tr><td><b>Fireworks</b></td><td>✓</td><td>—</td><td>World</td></tr>
+          <tr><td><b>Resource Pack</b></td><td>✓</td><td>—</td><td>Player prompt</td></tr>
+        </tbody>
+      </table>
+
+      <hr>
+
+      <h2>Setup</h2>
+      <ol>
+        <li>Put <code>NeON.jar</code> and <a href="https://www.spigotmc.org/resources/placeholderapi.6245/">PlaceholderAPI</a> in <code>plugins/</code>. Add PacketEvents if using achievement toasts.</li>
+        <li>Start the server to generate <code>NeON/config.yml</code>.</li>
+        <li>Install the expansions you use:
+          <pre><code>/papi ecloud download Player
+/papi ecloud download Server
+/papi ecloud download Essentials
+/papi reload</code></pre>
+        </li>
+        <li>Edit <code>NeON/config.yml</code> and run <code>/neon reload</code>.</li>
+      </ol>
+
+      <hr>
+
+      <h2>Formatting</h2>
+      <p>PlaceholderAPI resolves <b>before</b> <a href="https://docs.advntr.dev/minimessage/format.html">MiniMessage</a>. Legacy <code>&amp;</code> / <code>&amp;#HEX</code> codes and MiniMessage can be mixed in the same line.</p>
+      <table>
+        <thead><tr><th>Feature</th><th>Syntax</th><th>Supported In</th></tr></thead>
+        <tbody>
+          <tr><td><b>Colors / Gradients</b></td><td><code>&lt;#5A00FF&gt;</code> <code>&lt;gradient:#FF00FF:#00FFFF&gt;</code> <code>&lt;rainbow&gt;</code> <code>&amp;a</code> <code>&amp;#5A00FF</code></td><td>All modules</td></tr>
+          <tr><td><b>Styles</b></td><td><code>&lt;b&gt;</code> <code>&lt;i&gt;</code> <code>&lt;u&gt;</code> <code>&lt;st&gt;</code> <code>&lt;obf&gt;</code> <code>&amp;l</code></td><td>All modules</td></tr>
+          <tr><td><b>Hover</b></td><td><code>&lt;hover:show_text:'...'&gt;</code></td><td>Chat, MOTD</td></tr>
+          <tr><td><b>Click</b></td><td><code>&lt;click:suggest_command:...&gt;</code> <code>&lt;click:run_command:...&gt;</code> <code>&lt;click:copy_to_clipboard:...&gt;</code> <code>&lt;click:open_url:...&gt;</code></td><td>Chat, MOTD</td></tr>
+        </tbody>
+      </table>
+      <blockquote><code>open_url</code> prompts client confirmation.</blockquote>
+      <p><b>Centering:</b> Enabled per message via <code>centered: true</code>. Pads lines using <a href="https://github.com/thelabcorner/centric">centric</a> to within 0.5px of the 320px chat width (configurable with <code>chat_centering.target</code>).</p>
+
+      <hr>
+
+      <h2>Config Reference</h2>
+      <details>
+        <summary><b>Join Keys</b></summary>
+        <table>
+          <thead><tr><th>Section</th><th>Keys</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>join.global_message</code></td><td><code>enabled</code>, <code>value</code>, <code>centered</code>, <code>first_join.*</code></td><td>Global join chat</td></tr>
+            <tr><td><code>join.player_motd</code></td><td><code>enabled</code>, <code>value</code>, <code>centered</code></td><td>Private MOTD</td></tr>
+            <tr><td><code>join.player_title</code> / <code>join.global_title</code></td><td><code>title</code>, <code>subtitle</code>, <code>time</code></td><td>Screen titles</td></tr>
+            <tr><td><code>join.player_actionbar</code> / <code>join.global_actionbar</code></td><td><code>value</code>, <code>time</code></td><td>Action bars</td></tr>
+            <tr><td><code>join.player_bossbar</code> / <code>join.global_bossbar</code></td><td><code>value</code>, <code>color</code>, <code>style</code>, <code>duration</code>, <code>direction</code></td><td>Boss bars</td></tr>
+            <tr><td><code>join.hologram</code></td><td><code>value</code>, <code>duration</code> (<code>15</code>s), <code>distance</code> (<code>2.15</code>)</td><td>Eye offset &amp; lifetime</td></tr>
+            <tr><td>↳ <code>tracking</code></td><td><code>enabled</code>, <code>throb</code></td><td>Follows crosshair + pulse</td></tr>
+            <tr><td>↳ <code>bounce</code></td><td><code>enabled</code></td><td>Active only when tracking is off</td></tr>
+            <tr><td>↳ <code>pitch_lock</code></td><td><code>value</code> (<code>[25.0, -40.0]</code>)</td><td>Max down / up pitch clamp</td></tr>
+            <tr><td>↳ <code>first_join</code></td><td><code>enabled</code> (<code>ONLY</code> = replace default)</td><td>Separate first-join lines</td></tr>
+            <tr><td><code>join.sound.player</code> / <code>join.sound.global</code></td><td><code>value</code>, <code>pitch_volume</code> (<code>[pitch, volume]</code>)</td><td>Sound key</td></tr>
+            <tr><td><code>join.fireworks</code></td><td><code>enabled</code>, <code>randomize</code>, <code>color</code>, <code>fade_color</code>, <code>type</code>, <code>flicker</code>, <code>trail</code>, <code>power</code></td><td>Types: <code>BALL</code>, <code>BALL_LARGE</code>, <code>BURST</code>, <code>CREEPER</code>, <code>STAR</code></td></tr>
+            <tr><td><code>join.particle</code></td><td><code>enabled</code>, <code>type</code>, <code>amount</code>, <code>radius</code>, <code>speed</code></td><td>Visible to joining player only</td></tr>
+            <tr><td><code>join.resource_pack</code></td><td><code>enabled</code>, <code>url</code></td><td>Resource-pack prompt</td></tr>
+          </tbody>
+        </table>
+      </details>
+      <details>
+        <summary><b>Leave Keys</b></summary>
+        <table>
+          <thead><tr><th>Section</th><th>Keys</th><th>Notes</th></tr></thead>
+          <tbody>
+            <tr><td><code>leave.global_message</code></td><td><code>enabled</code>, <code>value</code>, <code>centered</code></td><td>Global leave chat</td></tr>
+            <tr><td><code>leave.hologram</code></td><td><code>value</code>, <code>duration</code></td><td>Static at logout location</td></tr>
+            <tr><td><code>leave.global_title</code></td><td><code>title</code>, <code>subtitle</code>, <code>time</code></td><td>Screen title</td></tr>
+            <tr><td><code>leave.global_actionbar</code></td><td><code>value</code>, <code>time</code></td><td>Action bar</td></tr>
+            <tr><td><code>leave.global_bossbar</code></td><td><code>value</code>, <code>color</code>, <code>style</code>, <code>duration</code>, <code>direction</code></td><td>Boss bar</td></tr>
+            <tr><td><code>leave.sound.player</code> / <code>leave.sound.global</code></td><td><code>value</code>, <code>pitch_volume</code> (<code>[pitch, volume]</code>)</td><td>Sound key</td></tr>
+            <tr><td><code>leave.particle</code></td><td><code>enabled</code>, <code>type</code>, <code>amount</code>, <code>radius</code>, <code>speed</code></td><td>Visible to all online players</td></tr>
+          </tbody>
+        </table>
+      </details>
+
+      <hr>
+
+      <h2>Integrations</h2>
+      <table>
+        <thead><tr><th>Dependency</th><th>Status</th><th>Details</th></tr></thead>
+        <tbody>
+          <tr><td><b><a href="https://www.spigotmc.org/resources/placeholderapi.6245/">PlaceholderAPI</a></b></td><td>Required</td><td>Parsed before MiniMessage</td></tr>
+          <tr><td><b><a href="https://docs.advntr.dev/minimessage/format.html">MiniMessage</a></b></td><td>Bundled</td><td>Tags, gradients, hover &amp; click</td></tr>
+          <tr><td><b>PacketEvents</b></td><td>Optional / Toasts</td><td>Vanilla advancement-style join toasts</td></tr>
+          <tr><td><b>SuperVanish / VanishNoPacket</b></td><td>Auto-detected</td><td>Suppresses join/leave output. Essentials vanish is <b>not</b> supported.</td></tr>
+        </tbody>
+      </table>
+
+      <hr>
+
+      <div class="center">
+        <p>CC BY-NC-SA 4.0 · <a href="https://github.com/thelabcorner/NeON">Issues &amp; PRs</a> · <a href="https://ko-fi.com/xhue">Ko-fi</a></p>
+      </div>
+    </article>
+    <p class="footer-note">Panels load from assets/modrinth/webp. Badges and links load live, as on Modrinth.</p>
+  </main>
+  <script>
+    const version = Date.now();
+    const cacheBust = (path) => location.protocol === "file:" ? path : path + "?v=" + version;
+    document.querySelectorAll("img[data-src]").forEach((img) => {
+      const source = img.dataset.src;
+      img.addEventListener("error", () => {
+        const fallback = img.dataset.fallback;
+        if (fallback && !img.dataset.fallbackUsed) {
+          img.dataset.fallbackUsed = "true";
+          img.src = cacheBust(fallback);
+        }
+      });
+      img.src = cacheBust(source);
+    });
+  </script>
+</body>
+</html>

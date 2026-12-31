@@ -23,6 +23,9 @@
 
 <a href="https://wiki.placeholderapi.com/users/placeholder-list/"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/placeholders.webp" width="100%" alt="PlaceholderAPI in NeON: a join message typed in YAML, resolved live in chat for each player. Click to open the placeholder list."></a>
 
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/motd.webp" width="100%" alt="Server list MOTD: colour and format tags, player-count rules, icons, virtual hosts and colour downsampling for older clients. An IP that joined before is greeted by name and can show a PlaceholderAPI value, and a new address gets its own welcome or Guest.">
+
+
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/heads.webp" width="100%" alt="Heads in your messages: player heads and sprites inside chat text, shown beside the config line. Needs Paper 1.21.9 or newer.">
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/titles.webp" width="100%" alt="Titles and subtitles for the joining player, for everyone else and on leave, with a one second fade in and out.">
@@ -35,6 +38,9 @@
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/rows.webp" width="100%" alt="3D hologram rows: spinning heads and items and floating blocks between text lines. Needs HologramLib and PacketEvents.">
 
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/nametags.webp" width="100%" alt="Packet nametags: a stranger sees two rows on a player, a clanmate sees three with the clan row, and the health row drops out at 10 or below so the stack moves down. Needs PacketEvents.">
+
+
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/skins.webp" width="100%" alt="Named skins: list a skin once in skins.yml and use it for 3D heads and inline heads. PNG files upload to MineSkin once and are cached.">
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/toasts.webp" width="100%" alt="Achievement toasts on join or from announcements, with task, goal or challenge frames, any item as the icon and two lines of your own. Needs PacketEvents.">
@@ -44,6 +50,8 @@
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/sounds.webp" width="100%" alt="Join and leave note block sounds shown as closed captions.">
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/announcements.webp" width="100%" alt="An announcements timeline with four timer lanes. Each clip lists its actions as icon chips, from chat and title to boss bar, toast, hologram, sound and firework, and each sound shows a live waveform with the sound it plays. The clips then flow into announcements.yml, where each entry plays in the game view, and back to the timeline.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/welcome.webp" width="100%" alt="/welcome: the sender greets the most recent joiner in chat. First joins and returning joins each have their own list, a personal message replaces the returning list, a line is not reused for five minutes, and an offline or hidden joiner gets no greeting.">
 
 <img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/textanimations-surfaces.webp" width="100%" alt="Text animations on the title and subtitle, action bar, boss bar and /neon animation surfaces, each showing a sample token.">
 

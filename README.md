@@ -1,416 +1,201 @@
-<!-- NeON README.md -->
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/hero.webp" width="100%" alt="NeON's join hologram floating around a player who has just joined. Join and leave events for Paper, configured in YAML. Runs on Paper, Purpur, Folia and Spigot.">
 
-<p align="center">
-  <img src="https://cdn.modrinth.com/data/cached_images/47ad12d6667322c3a3845886c92d54532ac1d3d7.png" width="500" alt="NeON logo">
-</p>
+<div align="center"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-cap-left.webp" width="20.73%" alt="divider"><a href="https://github.com/thelabcorner/NeON"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-github.webp" width="12.00%" alt="GitHub"></a><a href="https://modrinth.com/mod/neonwelcome/version/1.2-SNAPSHOT"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-release.webp" width="22.15%" alt="Latest release"></a><a href="https://github.com/thelabcorner/NeON/issues"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-issues.webp" width="13.12%" alt="Issues"></a><a href="https://ko-fi.com/xhue"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-kofi.webp" width="10.27%" alt="Ko-fi"></a><img src="https://raw.githubusercontent.com/thelabcorner/NeON/b7bd3cbde5c1dd28eff131497540e5960169c557/assets/modrinth/webp/links-cap-right.webp" width="20.73%" alt="divider"></div>
 
-<p align="center">✨ <strong>NeON</strong> ✨</p>
-<p align="center"><em>The ultimate player join & leave experience for your Minecraft server</em></p>
 
-<p align="center">
-  <a href="https://github.com/thelabcorner/NeON/releases"><img alt="Latest Release" src="https://img.shields.io/github/v/release/thelabcorner/NeON?include_prereleases&label=neon"></a>
-  <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/"><img alt="License" src="https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-lightgrey.svg"></a>
-  <a href="https://modrinth.com/plugin/neonwelcome"><img alt="Modrinth Downloads" src="https://img.shields.io/modrinth/dt/RO9bFaqG"></a>
-</p>
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/holograms.webp" width="100%" alt="On join a bossbar appears and a hologram follows the crosshair; on leave a hologram stays where the player logged out.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/orbit.webp" width="100%" alt="The tracking hologram orbits a sphere around the player, with pitch locked between 40 degrees up and 25 down.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/particles.webp" width="100%" alt="Join particles are seen by the joining player; leave particles are seen by everyone.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/before-after.webp" width="100%" alt="Vanilla join and leave messages beside a centred NeON chat block.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/auto-center.webp" width="100%" alt="Premium auto-centering: every chat line is measured and padded to within half a pixel of the centre.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/minimessage.webp" width="100%" alt="MiniMessage support: hover text, clickable commands, copy to clipboard, links, colour blends, rainbow, hex, legacy codes and PlaceholderAPI.">
+
+
+
+<a href="https://wiki.placeholderapi.com/users/placeholder-list/"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/placeholders.webp" width="100%" alt="PlaceholderAPI in NeON: a join message typed in YAML, resolved live in chat for each player. Click to open the placeholder list."></a>
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/motd.webp" width="100%" alt="Server list MOTD: colour and format tags, player-count rules, icons, virtual hosts and colour downsampling for older clients. An IP that joined before is greeted by name and can show a PlaceholderAPI value, and a new address gets its own welcome or Guest.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/heads.webp" width="100%" alt="Heads in your messages: player heads and sprites inside chat text, shown beside the config line. Needs Paper 1.21.9 or newer.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/titles.webp" width="100%" alt="Titles and subtitles for the joining player, for everyone else and on leave, with a one second fade in and out.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/actionbars.webp" width="100%" alt="Action bar messages for the joining player, for everyone else and on leave.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/bossbars.webp" width="100%" alt="Boss bars: every colour and overlay, count-up and count-down with and without easing, the replacement rules.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/effects.webp" width="100%" alt="Join potion effects such as speed, jump boost and night vision appear for the joining player, with each effect's bubbles when particles are on.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/rows.webp" width="100%" alt="3D hologram rows: spinning heads and items and floating blocks between text lines. Needs HologramLib and PacketEvents.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/nametags.webp" width="100%" alt="Packet nametags: a stranger sees two rows on a player, a clanmate sees three with the clan row, and the health row drops out at 10 or below so the stack moves down. Needs PacketEvents.">
+
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/skins.webp" width="100%" alt="Named skins: list a skin once in skins.yml and use it for 3D heads and inline heads. PNG files upload to MineSkin once and are cached.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/toasts.webp" width="100%" alt="Achievement toasts on join or from announcements, with task, goal or challenge frames, any item as the icon and two lines of your own. Needs PacketEvents.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/fireworks.webp" width="100%" alt="Join fireworks in your colours and shape, or random.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/sounds.webp" width="100%" alt="Join and leave note block sounds shown as closed captions.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/announcements.webp" width="100%" alt="An announcements timeline with four timer lanes. Each clip lists its actions as icon chips, from chat and title to boss bar, toast, hologram, sound and firework, and each sound shows a live waveform with the sound it plays. The clips then flow into announcements.yml, where each entry plays in the game view, and back to the timeline.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/welcome.webp" width="100%" alt="/welcome: the sender greets the most recent joiner in chat. First joins and returning joins each have their own list, a personal message replaces the returning list, a line is not reused for five minutes, and an offline or hidden joiner gets no greeting.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/textanimations-surfaces.webp" width="100%" alt="Text animations on the title and subtitle, action bar, boss bar and /neon animation surfaces, each showing a sample token.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/textanimations-tokens-1.webp" width="100%" alt="Animate tokens flash, pulse, scroll, scrolltext, type, randomcolor and rainbow, each with its syntax and a live sample.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/textanimations-tokens-2.webp" width="100%" alt="Animate tokens bounce, wave, shimmer, scramble, randompick, randomnumber and randomtext, and which text is left static.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/textanimations-timing.webp" width="100%" alt="How often each surface sends a frame for a token, and the rules for animate tokens.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/editor.webp" width="100%" alt="The in-game editor opened with /neon config: edit a private draft, review, and save with YAML comments kept.">
+
+<img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/whereitruns.webp" width="100%" alt="Where each NeON feature runs: joins, leaves, announcements, broadcasts and other commands, with the off-by-default features and filters marked, and where each setting lives in the in-game editor.">
+
+<a href="https://thelabcorner.github.io/glyphbook/"><img src="https://raw.githubusercontent.com/thelabcorner/NeON/master/assets/modrinth/webp/glyphbook.webp" width="100%" alt="Glyphbook: Minecraft Unicode Emoji Database. Every supported unicode glyph and emoji that Minecraft supports, copy-pastable into chat. You may find it handy. Unofficial, and not affiliated with Mojang or Microsoft."></a>
+
+
+
+<img src="https://upload.wikimedia.org/wikipedia/commons/8/89/HD_transparent_picture.png" width="100%" height="80px" alt="transparent spacer">
+
+
+<div align="center">
+
+# NeON
+
+Join & leave effects for Paper / Spigot. Everything in `config.yml`.
+
+[![GitHub](https://img.shields.io/badge/Source-GitHub-181717?style=flat-square&logo=github)](https://github.com/thelabcorner/NeON)
+[![License](https://img.shields.io/badge/License-CC_BY--NC--SA_4.0-555555?style=flat-square)](https://github.com/thelabcorner/NeON)
+[![Ko-fi](https://img.shields.io/badge/Support-Ko--fi-FF5E5B?style=flat-square&logo=kofi&logoColor=white)](https://ko-fi.com/xhue)
+
+</div>
 
 ---
 
-## ✨ What is NeON?
+## Modules
 
-**NeON** turns every join and leave into an immersive event... say goodbye to ugly vanilla yellow messages! 
-
-With just a 'few' edits in the ```NeON\config.yml```, you can:
-> - Elevate your chat with auto‑centered, MiniMessage & HEX‑coloured messages
-> - Surprise players with floating holograms (static, tracking or “breathing” animations) on join / leave
-> - Ignite the sky with custom fireworks (random bursts, hex colours, trails & flicker)
-> - Stylize join/leave events using particles for subtle ambiance or grand displays
-> - Get notified via event-correspondant sounds for join/leave (global or per-player)
-> - Command attention with titles, actionbars and bossbars (global or per‑player)
-> - Prompt joining players for resource pack usage
-
-Born as the spiritual successor to my once popular [☄️ CometWelcome](https://www.spigotmc.org/resources/%E2%98%84%EF%B8%8F-cometwelcome-%E2%98%84%EF%B8%8F-motd%E2%9C%A8-join-sounds%E2%9C%85-welcome-command%E2%9B%8F%EF%B8%8F-%E2%AD%90join-fireworks%E2%AD%90-%E2%9A%A1auto-center-messages%E2%9A%A1.88264/), now entirely rewritten on modern builds of Paper, **✨ NeON** delivers everything **CometWelcome** could only dream of! 
-
-From an auto-updating configuration, plug‑and‑play Auto-Centering, HEX, and MiniMessage support, all the way to all‑new join/leave holograms, **✨ NeON** is bound to be the ultimate welcome & farewell experience for your players!
+| Module | Join | Leave | Scope |
+| :--- | :---: | :---: | :--- |
+| **Chat** | ✓ | ✓ | Global · First join override |
+| **MOTD** | ✓ | — | Player only |
+| **Titles & Subtitles** | ✓ | ✓ | Player / Global (leave: global) |
+| **Action Bars** | ✓ | ✓ | Player / Global (leave: global) |
+| **Boss Bars** | ✓ | ✓ | Player / Global (leave: global) |
+| **Achievement Toasts** | ✓ | — | Requires PacketEvents |
+| **Holograms** | ✓ | ✓ | Static, tracking, bouncing (leave: static at logout) |
+| **Sounds** | ✓ | ✓ | Player / Global |
+| **Particles** | ✓ | ✓ | Player (join) · Global (leave) |
+| **Fireworks** | ✓ | — | World |
+| **Resource Pack** | ✓ | — | Player prompt |
 
 ---
 
-<p align="center">
-  <img src="https://s4.gifyu.com/images/bLRHo.gif" width="500" alt="NeON logo">
-</p>
- 
+## Setup
+
+1. Put `NeON.jar` and [PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/) in `plugins/`. Add PacketEvents if using achievement toasts.
+2. Start the server to generate `NeON/config.yml`.
+3. Install the expansions you use:
+
+   ```mcfunction
+   /papi ecloud download Player
+   /papi ecloud download Server
+   /papi ecloud download Essentials
+   /papi reload
+   ```
+
+4. Edit `NeON/config.yml` and run `/neon reload`.
+
 ---
 
-## 📦 Feature Matrix  
+## Formatting
 
-| 🚀 Feature                                  | Join | Leave |
-| ------------------------------------------- | :--: | :---: |
-| 💬 Custom chat messages<br><p><sub>(Proudly featuring <strong>AUTO‑CENTER</strong>)</sub></p>                    | ✅   | ✅     |
-| 🏷️ Titles / Subtitles<br><p><sub>(<strong>GLOBAL</strong> or <strong>PER‑PLAYER</strong>)</sub></p>                          | ✅   | ✅     |
-| 📟 ActionBars<br><p><sub>(<strong>GLOBAL</strong> or <strong>PER‑PLAYER</strong>)</sub></p>                              | ✅   | ✅     |
-| 🚩 BossBars<br><p><sub>(<strong>GLOBAL</strong> or <strong>PER‑PLAYER</strong>)</sub></p>                                | ✅   | ✅     |
-| 🕹️ Holograms<br><p><sub>(**_STATIC_** / **_TRACKING_** / **_BREATHING_**)</sub></p> | ✅   | ✅     |
-| 🎶 Sounds<br><p><sub>(<strong>GLOBAL</strong> or <strong>PER‑PLAYER</strong>)</sub></p>                  | ✅   | ✅     |
-| ✨ Particles<br><p><sub>(type, amount, radius, speed)</sub></p>                                | ✅   | ✅     |
-| 🎆 Fireworks<br><p><sub>(random bursts / customizable colors, trails, flicker, power)</sub></p>                                | ✅   | –      |
-| 📦 Resource‑pack prompt<br><p><sub>(custom URL prompt with accept/decline UI)</sub></p>                     | ✅   | –      |
+PlaceholderAPI resolves **before** [MiniMessage](https://docs.advntr.dev/minimessage/format.html). Legacy `&` / `&#HEX` codes and MiniMessage can be mixed in the same line.
 
+| Feature | Syntax | Supported In |
+| :--- | :--- | :--- |
+| **Colors / Gradients** | `<#5A00FF>` `<gradient:#FF00FF:#00FFFF>` `<rainbow>` `&a` `&#5A00FF` | All modules |
+| **Styles** | `<b>` `<i>` `<u>` `<st>` `<obf>` `&l` | All modules |
+| **Hover** | `<hover:show_text:'...'>` | Chat, MOTD |
+| **Click** | `<click:suggest_command:...>` `<click:run_command:...>` `<click:copy_to_clipboard:...>` `<click:open_url:...>` | Chat, MOTD |
 
+> `open_url` prompts client confirmation.
+
+**Centering:** Enabled per message via `centered: true`. Pads lines using [centric](https://github.com/thelabcorner/centric) to within 0.5px of the 320px chat width (configurable with `chat_centering.target`).
+
+---
+
+## Config Reference
 
 <details>
-<summary><strong>FULL FEATURE LIST | Click here!</strong></summary>
+<summary><b>Join Keys</b></summary>
 
-# NeON Configuration Key Reference
-- NOTE: This is a minimized version of the fully-documented config generated by NeON.
+<br>
 
----
+| Section | Keys | Notes |
+| :--- | :--- | :--- |
+| `join.global_message` | `enabled`, `value`, `centered`, `first_join.*` | Global join chat |
+| `join.player_motd` | `enabled`, `value`, `centered` | Private MOTD |
+| `join.player_title` / `join.global_title` | `title`, `subtitle`, `time` | Screen titles |
+| `join.player_actionbar` / `join.global_actionbar` | `value`, `time` | Action bars |
+| `join.player_bossbar` / `join.global_bossbar` | `value`, `color`, `style`, `duration`, `direction` | Boss bars |
+| `join.hologram` | `value`, `duration` (`15`s), `distance` (`2.15`) | Eye offset & lifetime |
+| ↳ `tracking` | `enabled`, `throb` | Follows crosshair + pulse |
+| ↳ `bounce` | `enabled` | Active only when tracking is off |
+| ↳ `pitch_lock` | `value` (`[25.0, -40.0]`) | Max down / up pitch clamp |
+| ↳ `first_join` | `enabled` (`ONLY` = replace default) | Separate first-join lines |
+| `join.sound.player` / `join.sound.global` | `value`, `pitch_volume` (`[pitch, volume]`) | Sound key |
+| `join.fireworks` | `enabled`, `randomize`, `color`, `fade_color`, `type`, `flicker`, `trail`, `power` | Types: `BALL`, `BALL_LARGE`, `BURST`, `CREEPER`, `STAR` |
+| `join.particle` | `enabled`, `type`, `amount`, `radius`, `speed` | Visible to joining player only |
+| `join.resource_pack` | `enabled`, `url` | Resource-pack prompt |
 
-## 📥 Join Events
+</details>
 
-### 💬 Chat Announcements (`join.global_message.*`)  
-**Scope:** Global only  
-- **`join.global_message.enabled`**  
-  Toggle all custom global‐chat join messages on/off.  
-- **`join.global_message.value`**  
-  The text (or list of lines) displayed in global chat. Supports MiniMessage, Legacy §‑codes & PlaceholderAPI.  
-- **`join.global_message.centered`**  
-  Center‑align the join text in chat instead of left‑aligned.  
+<details>
+<summary><b>Leave Keys</b></summary>
 
-#### 🎉 First‑Join Override (`join.global_message.first_join.*`)  
-- **`join.global_message.first_join.enabled`**  
-  Enable a special message only on a player’s very first join.  
-- **`join.global_message.first_join.value`**  
-  Custom text/lines shown exclusively on first join.
+<br>
 
----
-
-### 📬 Player MOTD (`join.player_motd.*`)  
-**Scope:** Per‑player only  
-- **`join.player_motd.enabled`**  
-  Show a multi‑line “message of the day” to each player on login.  
-- **`join.player_motd.centered`**  
-  Automatically center each line of the MOTD for better alignment.  
-- **`join.player_motd.value`**  
-  List of MiniMessage strings representing the MOTD content.
-
----
-
-### 🕹 Holograms (`join.hologram.*`)  
-**Scope:** Per‑player (with optional first‑join)  
-- **`join.hologram.enabled`**  
-  Spawn floating text at eye level when a player joins.  
-- **`join.hologram.value`**  
-  List of MiniMessage lines displayed as the hologram.  
-- **`join.hologram.duration`**  
-  How long (in seconds) the hologram remains visible.  
-- **`join.hologram.distance`**  
-  Distance (in blocks) in front of the player’s eyes.  
-
-#### 🔄 First‑Join Hologram (`join.hologram.first_join.*`)  
-- **`join.hologram.first_join.enabled`**  
-  Only show hologram on a player’s first ever join.  
-- **`join.hologram.first_join.value`**  
-  Custom lines for the first‑join hologram.
-
-#### 🔭 Tracking & Bounce  
-- **`join.hologram.tracking.enabled`**  
-  Make the hologram follow the player’s crosshair.  
-- **`join.hologram.bounce.enabled`**  
-  Enable a “breathing” up‑and‑down animation (only if tracking is OFF).  
-
-#### 🎯 Pitch Lock (`join.hologram.pitch_lock.*`)  
-- **`join.hologram.pitch_lock.enabled`**  
-  Prevent steep camera angles from making text unreadable.  
-- **`join.hologram.pitch_lock.value`**  
-  Two‑float list `[maxPitch, minPitch]` (default `[25.0, -40.0]`).
-
----
-
-### 🏷 Titles & ActionBars
-
-#### ▶️ Player Title (`join.player_title.*`)  
-- **`join.player_title.enabled`**  
-  Show a title & optional subtitle to the joining player.  
-- **`join.player_title.title`**  
-  Main title text (MiniMessage/PAPI/§‑codes).  
-- **`join.player_title.subtitle`**  
-  Subtitle text.  
-- **`join.player_title.time`**  
-  Duration (in seconds) the title remains on screen.
-
-#### 🌐 Global Title (`join.global_title.*`)  
-- **`join.global_title.enabled`**  
-  Broadcast a title to all players when someone joins.  
-- **`join.global_title.title`**  
-  Global title text (supports `%joined_player%`).  
-- **`join.global_title.subtitle`**  
-  Global subtitle text.  
-- **`join.global_title.time`**  
-  Display duration in seconds.
-
-#### 📟 Player ActionBar (`join.player_actionbar.*`)  
-- **`join.player_actionbar.enabled`**  
-  Show an actionbar to the joining player.  
-- **`join.player_actionbar.value`**  
-  Actionbar text (MiniMessage/PAPI).  
-- **`join.player_actionbar.time`**  
-  Duration in seconds.
-
-#### 📰 Global ActionBar (`join.global_actionbar.*`)  
-- **`join.global_actionbar.enabled`**  
-  Broadcast an actionbar to all players.  
-- **`join.global_actionbar.value`**  
-  Text (supports `%joined_player%`).  
-- **`join.global_actionbar.time`**  
-  Duration (seconds).
-
----
-
-### 🚩 BossBars
-
-#### 👤 Player BossBar (`join.player_bossbar.*`)  
-- **`join.player_bossbar.enabled`**  
-  Display a bossbar to the joining player.  
-- **`join.player_bossbar.value`**  
-  The MiniMessage/PAPI text shown on the bossbar.  
-- **`join.player_bossbar.color`**  
-  Bar color. Valid values: `PINK`, `BLUE`, `RED`, `GREEN`, `YELLOW`, `PURPLE`, `WHITE`.  
-- **`join.player_bossbar.style`**  
-  Segment style. Valid values: `SOLID`, `SEGMENTED_6`, `SEGMENTED_10`, `SEGMENTED_12`, `SEGMENTED_20`.  
-- **`join.player_bossbar.duration`**  
-  How long (in seconds) the bossbar remains visible.  
-- **`join.player_bossbar.direction`**  
-  Fill direction & easing curve. Valid values include:  
-  - `LEFT_TO_RIGHT`  
-  - `RIGHT_TO_LEFT`  
-  - `LEFT_TO_RIGHT_CUBIC`  
-  - `RIGHT_TO_LEFT_CUBIC`  
-  - `SOLID`  
-
-#### 🌍 Global BossBar (`join.global_bossbar.*`)  
-- **`join.global_bossbar.enabled`**  
-  Broadcast a bossbar to all players when someone joins.  
-- **`join.global_bossbar.value`**  
-  Text shown on the global bossbar (supports `%joined_player%`).  
-- **`join.global_bossbar.color`**  
-  Bar color. Valid values: `PINK`, `BLUE`, `RED`, `GREEN`, `YELLOW`, `PURPLE`, `WHITE`.  
-- **`join.global_bossbar.style`**  
-  Segment style. Valid values: `SOLID`, `SEGMENTED_6`, `SEGMENTED_10`, `SEGMENTED_12`, `SEGMENTED_20`.  
-- **`join.global_bossbar.duration`**  
-  How many seconds the bossbar remains visible.  
-- **`join.global_bossbar.direction`**  
-  Fill direction & easing curve. Valid values include:  
-  - `LEFT_TO_RIGHT`  
-  - `RIGHT_TO_LEFT`  
-  - `LEFT_TO_RIGHT_CUBIC`  
-  - `RIGHT_TO_LEFT_CUBIC`  
-  - `SOLID`  
-
-
----
-
-### 🎶 Audio (`join.sound.*`)
-
-#### 🎧 Player Sound (`join.sound.player.*`)  
-- **`join.sound.player.enabled`**  
-  Play a sound to the joining player.  
-- **`join.sound.player.value`**  
-  Vanilla sound event key (e.g. `ENTITY_PLAYER_LEVELUP`).  
-- **`join.sound.player.pitch_volume`**  
-  Two‑float list `[pitch, volume]`.
-
-#### 🔊 Global Sound (`join.sound.global.*`)  
-- **`join.sound.global.enabled`**  
-  Broadcast a sound to all players.  
-- **`join.sound.global.value`**  
-  Sound event key.  
-- **`join.sound.global.pitch_volume`**  
-  `[pitch, volume]`.
-
----
-
-### 🎆 Fireworks (`join.fireworks.*`)  
-- **`join.fireworks.enabled`**  
-  Launch fireworks when a player joins.
-  - (These fireworks can not do damage to the player.)
-
-#### ✨ Randomized Firework  
-- **`join.fireworks.randomize`**  
-  Randomize firework meta per spawn?
-
-#### 🎨 Manual Settings (if `randomize: false`)  
-- **`join.fireworks.color`**  
-  List of hex colors for explosion.  
-- **`join.fireworks.fade_color`**  
-  Hex list for fade colors.  
-- **`join.fireworks.type`**  
-  Shape (`BALL|BURST|…`).  
-- **`join.fireworks.flicker`**  
-  Enable flicker.  
-- **`join.fireworks.trail`**  
-  Enable trail effect.  
-- **`join.fireworks.power`**  
-  Rocket flight power.
-
----
-
-### ✨ Particles (`join.particle.*`)  
-- **`join.particle.enabled`**  
-  Spawn particles on join.  
-- **`join.particle.type`**  
-  Particle type name.  
-- **`join.particle.amount`**  
-  Number of particles.  
-- **`join.particle.radius`**  
-  Spread radius.  
-- **`join.particle.speed`**  
-  Particle speed.
-
----
-
-### 📦 Resource‑Pack Prompt (`join.resource_pack.*`)  
-- **`join.resource_pack.enabled`**  
-  Prompt players to download a custom resource pack.  
-- **`join.resource_pack.url`**  
-  URL to the pack.
-
----
-
-## 📤 Leave Events
-
-### 💬 Chat Announcements (`leave.global_message.*`)  
-- **`leave.global_message.enabled`**  
-  Toggle farewell messages in chat.  
-- **`leave.global_message.value`**  
-  List of lines for leave announcements.  
-- **`leave.global_message.centered`**  
-  Center‑align the text.
-
----
-
-### 🕹 Logout Hologram (`leave.hologram.*`)  
-- **`leave.hologram.enabled`**  
-  Show floating text where the player logged out.  
-- **`leave.hologram.value`**  
-  Lines displayed.  
-- **`leave.hologram.duration`**  
-  Duration in seconds.
-
----
-
-### 🏷 Leave Titles & ActionBars
-
-#### 🌍 Global Leave Title (`leave.global_title.*`)  
-- **`leave.global_title.enabled`**  
-  Broadcast a leave title to all players.  
-- **`leave.global_title.title`**  
-  Main leave title (supports `%left_player%`).  
-- **`leave.global_title.subtitle`**  
-  Subtitle text.  
-- **`leave.global_title.time`**  
-  Display duration.
-
-#### 📰 Global Leave ActionBar (`leave.global_actionbar.*`)  
-- **`leave.global_actionbar.enabled`**  
-  Broadcast a leave actionbar.  
-- **`leave.global_actionbar.value`**  
-  Text content.  
-- **`leave.global_actionbar.time`**  
-  Duration in seconds.
-
----
-
-### 🚩 Global Leave BossBar (`leave.global_bossbar.*`)  
-- **`leave.global_bossbar.enabled`**  
-  Display a bossbar to all players when someone leaves.  
-- **`leave.global_bossbar.value`**  
-  Text shown on the leave bossbar (supports `%left_player%`).  
-- **`leave.global_bossbar.color`**  
-  Bar color. Valid values: `PINK`, `BLUE`, `RED`, `GREEN`, `YELLOW`, `PURPLE`, `WHITE`.  
-- **`leave.global_bossbar.style`**  
-  Segment style. Valid values: `SOLID`, `SEGMENTED_6`, `SEGMENTED_10`, `SEGMENTED_12`, `SEGMENTED_20`.  
-- **`leave.global_bossbar.duration`**  
-  Duration in seconds before the bossbar disappears.  
-- **`leave.global_bossbar.direction`**  
-  Fill direction & easing curve. Valid values include:  
-  - `LEFT_TO_RIGHT`  
-  - `RIGHT_TO_LEFT`  
-  - `LEFT_TO_RIGHT_CUBIC`  
-  - `RIGHT_TO_LEFT_CUBIC`  
-  - `SOLID`  
-
----
-
-### 🎶 Leave Sounds (`leave.sound.*`)
-
-#### 🎧 Player‑Only (`leave.sound.player.*`)  
-- **`leave.sound.player.enabled`**  
-  Play a sound to the departing player.  
-- **`leave.sound.player.value`**  
-  Sound event key.  
-- **`leave.sound.player.pitch_volume`**  
-  `[pitch, volume]`.
-
-#### 🔊 Global (`leave.sound.global.*`)  
-- **`leave.sound.global.enabled`**  
-  Broadcast a sound on leave.  
-- **`leave.sound.global.value`**  
-  Sound key.  
-- **`leave.sound.global.pitch_volume`**  
-  `[pitch, volume]`.
-
----
-
-### ✨ Leave Particles (`leave.particle.*`)  
-- **`leave.particle.enabled`**  
-  Spawn particles on leave.  
-- **`leave.particle.type`**  
-  Particle type.  
-- **`leave.particle.amount`**  
-  Number of particles.  
-- **`leave.particle.radius`**  
-  Spread radius.  
-- **`leave.particle.speed`**  
-  Particle speed.
-
-
+| Section | Keys | Notes |
+| :--- | :--- | :--- |
+| `leave.global_message` | `enabled`, `value`, `centered` | Global leave chat |
+| `leave.hologram` | `value`, `duration` | Static at logout location |
+| `leave.global_title` | `title`, `subtitle`, `time` | Screen title |
+| `leave.global_actionbar` | `value`, `time` | Action bar |
+| `leave.global_bossbar` | `value`, `color`, `style`, `duration`, `direction` | Boss bar |
+| `leave.sound.player` / `leave.sound.global` | `value`, `pitch_volume` (`[pitch, volume]`) | Sound key |
+| `leave.particle` | `enabled`, `type`, `amount`, `radius`, `speed` | Visible to all online players |
 
 </details>
 
 ---
 
-## 🔧 Quick Start  
+## Integrations
 
-1. Drop **NeON.jar** and **[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)** into your `plugins/` folder.  
-2. Start your server – NeON will create a **fully‑documented** `config.yml`.  
-3. If you don't already have these **PlaceholderAPI Expansions** installed run:
-   ```mcfunction
-   /papi ecloud download Player
-   /papi ecloud download Server 
-   /papi ecloud download Essentials
-   /papi reload
-   ```
-4. Start configuring!
-  - You can use ```/neon reload``` to hot-reload your configuration file.
----
-
-> **Tip:** Mix legacy `&` colour codes, MiniMessage formatting, and PlaceholderAPI/NeON placeholders freely – NeON cleverly parses them all!
+| Dependency | Status | Details |
+| :--- | :--- | :--- |
+| **[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)** | Required | Parsed before MiniMessage |
+| **[MiniMessage](https://docs.advntr.dev/minimessage/format.html)** | Bundled | Tags, gradients, hover & click |
+| **PacketEvents** | Optional / Toasts | Vanilla advancement-style join toasts |
+| **SuperVanish / VanishNoPacket** | Auto-detected | Suppresses join/leave output. Essentials vanish is **not** supported. |
 
 ---
 
-## 🤝 Integrations  
-- **[PlaceholderAPI](https://www.spigotmc.org/resources/placeholderapi.6245/)** – endless placeholders.  
-- **[MiniMessage](https://docs.advntr.dev/minimessage/format.html)** – modern formatting tags (`<gradient>`, `<hover>`, `<click>`…).  
-- **Vanish Plugins** – [SuperVanish](https://www.spigotmc.org/resources/supervanish-be-invisible.1331/) & VanishNoPacket are detected automatically.
-  - (Essentials Vanish not supported.)
+<div align="center">
 
----
+CC BY-NC-SA 4.0 · [Issues & PRs](https://github.com/thelabcorner/NeON) · [Ko-fi](https://ko-fi.com/xhue)
 
-## ❤️ Support & License  
-
-Released under **CC BY‑NC‑SA 4.0**.  
-Feel free to open issues or PRs on [GitHub](https://github.com/thelabcorner/NeON).  
-If NeON brightens your server, consider supporting it's development on [☕Ko‑fi](https://ko-fi.com/xhue).
-
----
-
-<p align="center"><sub>Made with love by <strong>xHue</strong></sub></p>
+</div>

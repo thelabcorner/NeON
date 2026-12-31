@@ -343,7 +343,7 @@ const HEAD = { min: [-0.25, 1.45, -0.25], max: [0.25, 1.95, 0.25], uv: [0, 0, 8,
 const HAT = { ...HEAD, uv: [32, 0, 8, 8, 8], grow: 0.5 / 16 }; // the hat layer, half a pixel out
 /** The whole figure, body and head. Each one hides the texels of the other that stand behind it, so a head that dips
  *  into the shoulders sinks into them, and a body turned away lets the head show in front. */
-function rig(cam, bodyYaw, headYaw, pitch) {
+export function rig(cam, bodyYaw, headYaw, pitch) {
   const tTurn = (v) => place(v, bodyYaw), hTurn = (v) => place(v, headYaw, pitch);
   const bodySolids = TORSO.map((p) => solid(tTurn, p.min, p.max)), headSolid = solid(hTurn, HEAD.min, HEAD.max);
   const depth = (p) => cam(tTurn([(p.min[0] + p.max[0]) / 2, (p.min[1] + p.max[1]) / 2, 0])).z + (p.min[1] < 0.5 ? -10 : 0); // legs first

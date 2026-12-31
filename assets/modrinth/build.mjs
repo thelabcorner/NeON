@@ -16,6 +16,9 @@ import * as bossbars from './bossbars.mjs';
 import * as textanimations from './textanimations.mjs';
 import * as whereitruns from './whereitruns.mjs';
 import * as glyphbook from './glyphbook.mjs';
+import * as nametags from './nametags.mjs';
+import * as motd from './motd.mjs';
+import * as welcome from './welcome.mjs';
 
 const brandIcon = (i) => (c) => `<path fill="${c}" d="${i.path}"/>`;
 // The Issues icon is link-icons/issues.svg (24-unit viewBox, currentColor), inlined in whatever colour the pill asks for.
@@ -90,8 +93,8 @@ const linkStrips = [
 
 const builders = [
   ...linkStrips.map(([name, span]) => () => linkStrip(name, span)),
-  panels.beforeAfter, panels.centering, panels.minimessage, placeholders.placeholders, panels.titles, panels.actionbars, panels.holograms, panels.orbit, panels.particles, panels.fireworks, panels.sounds,
-  features.toasts, features.announcements, features.heads, features.rows, skins.skins, features.effects, editor.editor,
+  panels.beforeAfter, panels.centering, panels.minimessage, placeholders.placeholders, motd.motd, panels.titles, panels.actionbars, panels.holograms, panels.orbit, panels.particles, panels.fireworks, panels.sounds,
+  features.toasts, features.announcements, welcome.welcome, features.heads, features.rows, nametags.nametags, skins.skins, features.effects, editor.editor,
   bossbars.bossbars, textanimations.surfaces, textanimations.tokens1, textanimations.tokens2, textanimations.timing, whereitruns.whereitruns, glyphbook.glyphbook,
 ];
 
@@ -99,7 +102,7 @@ for (const dir of ['src', 'webp', 'still', '.frames']) mkdirSync(out(dir), { rec
 const only = process.env.ONLY?.split(',');
 // One process per asset: a single long-lived run exits without an error part-way through.
 if (!only) {
-  const names = ['links-cap-left', 'links-github', 'links-release', 'links-issues', 'links-kofi', 'links-cap-right', 'before-after', 'auto-center', 'minimessage', 'placeholders', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds', 'toasts', 'announcements', 'heads', 'rows', 'skins', 'effects', 'editor', 'bossbars', 'textanimations-surfaces', 'textanimations-tokens-1', 'textanimations-tokens-2', 'textanimations-timing', 'whereitruns', 'glyphbook'];
+  const names = ['links-cap-left', 'links-github', 'links-release', 'links-issues', 'links-kofi', 'links-cap-right', 'before-after', 'auto-center', 'minimessage', 'placeholders', 'motd', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds', 'toasts', 'announcements', 'welcome', 'heads', 'rows', 'nametags', 'skins', 'effects', 'editor', 'bossbars', 'textanimations-surfaces', 'textanimations-tokens-1', 'textanimations-tokens-2', 'textanimations-timing', 'whereitruns', 'glyphbook'];
   const run = (name) => spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, ONLY: name } }).status === 0;
   // A child occasionally dies without an error on this machine; retry before reporting it.
   const failed = names.filter((name) => ![1, 2, 3].some(() => run(name)));

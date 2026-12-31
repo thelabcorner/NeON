@@ -22,7 +22,7 @@ const yaml = (d, lines, x, y, lh = 36) => lines.map((l, i) => d.text(l.replace(/
 const hex = (r, g, b) => '#' + [r, g, b].map((v) => Math.min(255, Math.round(v)).toString(16).padStart(2, '0')).join('');
 const pixel = (png, x, y) => { const i = (y * png.width + x) * 4; return [...png.data.subarray(i, i + 4)]; };
 /** A rectangle of a texture as flat runs, top left at (x, y), s device px per texel. */
-function flat(png, x, y, s, [u, v, w, h] = [0, 0, png.width, png.height]) {
+export function flat(png, x, y, s, [u, v, w, h] = [0, 0, png.width, png.height]) {
   const paint = new Map();
   for (let j = 0; j < h; j++) for (let i = 0; i < w;) {
     const p = pixel(png, u + i, v + j);
