@@ -33,21 +33,57 @@ const skin = PNG.sync.read(readFileSync(new URL('./skin/player.png', import.meta
 tex.skin = { w: skin.width, h: skin.height, data: skin.data.toString('base64') };
 
 const isHero = only === 'hero';
-const W = isHero ? 1600 : 576, H = isHero ? 920 : 576, SCENE = isHero ? 800 : 576;
+const W = isHero ? 1600 : 576, H = isHero ? 1008 : 576, SCENE = isHero ? 800 : 576; // the footer below the scene holds two rows
 const FPS = isHero ? 25 : 100 / 3; // GIF timing is in 10 ms steps: 30 ms per frame
+
+// The platforms NeON runs on, from docs/platform-compatibility.md. Each logo is the project's own mark; see logos/README.md.
+const PLATFORMS = [
+  { logo: 'papermc', name: 'Paper', note: 'Holograms and toasts' },
+  { logo: 'purpur', name: 'Purpur', note: 'Paper-family build' },
+  { logo: 'folia', name: 'Folia', note: 'Region-threaded' },
+  { logo: 'spigot', name: 'Spigot', note: 'No holograms or toasts', colour: '#ED8106' },
+];
+
+/** A logo's markup, embedded unchanged. Its ids are prefixed so several logos can share the page. */
+function logo(file, x, y, size, colour) {
+  const raw = readFileSync(out('logos', `${file}.svg`), 'utf8');
+  const viewBox = /viewBox="([^"]+)"/.exec(raw)[1];
+  let body = raw.slice(raw.indexOf('>', raw.indexOf('<svg')) + 1, raw.lastIndexOf('</svg>'));
+  for (const m of raw.matchAll(/\bid="([^"]+)"/g)) {
+    const id = m[1];
+    body = body.split(`id="${id}"`).join(`id="${file}-${id}"`).split(`url(#${id})`).join(`url(#${file}-${id})`);
+  }
+  return `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="${viewBox}"${colour ? ` fill="${colour}"` : ''}>${body}</svg>`;
+}
 
 /** Everything drawn over the scene: the footer, and the two chat lines the plugin sends. */
 function overlay() {
   if (!isHero) return '';
   const d = doc(W, H, 'NeON, built from blocks and floating over a night landscape. A player joins, a firework goes up, the player leaves.');
-  d.add(d.text('Make every join and leave your own.', 56, 872, { family: 'tight', wght: 600, size: 40, track: -0.015, fill: C.ink }));
+  // Row one: the headline, and the facts as chips.
+  // NeON takes the logo's four letter colours. The cyan is darkened to 3:1 on white (AA for large text), keeping its hue; the full stop stays black.
+  const NEON = ['#05A5A9', '#AF00FB', '#5900FF', '#0178FF'];
+  const headline = [['Make every join and leave ', C.ink], ...'NeON'.split('').map((ch, i) => [ch, NEON[i]]), ['.', C.ink]];
+  d.add(d.text(headline, 56, 860, { family: 'tight', wght: 600, size: 40, track: -0.015, fill: C.ink }));
   let x = W - 56;
-  for (const v of ['CC BY-NC-SA 4.0', 'JAVA 21+', 'PAPER 1.21–26.x']) {
-    const t = { family: 'mono', wght: 500, size: 22, track: 0.06 }, w = d.measure(v, t) + 32;
+  for (const v of ['CC BY-NC-SA 4.0', 'JAVA 21+', 'MINECRAFT 1.21.4+']) {
+    const t = { family: 'inter', wght: 600, size: 22, track: 0.06 }, w = d.measure(v, t) + 32;
     x -= w;
-    d.add(rect(x, 836, w, 46, C.panel, 10), d.text(v, x + 16, 867, { ...t, fill: C.body }));
+    d.add(rect(x, 823, w, 46, C.panel, 10), d.text(v, x + 16, 854, { ...t, fill: C.body }));
     x -= 12;
   }
+  // Row two: every platform NeON runs on, each with its logo and what it changes.
+  d.add(rect(56, 896, W - 112, 2, C.border));
+  const ROW = 920, ROW_H = 64, cy = ROW + ROW_H / 2;
+  const lead = { family: 'inter', wght: 600, size: 18, track: 0.12, fill: C.meta };
+  d.add(d.text('RUNS ON', 56, cy + 6, lead));
+  // The chips share the row's width equally, so the row meets both margins.
+  const GAP = 12, first = 56 + d.measure('RUNS ON', lead) + 28, cell = (W - 56 - first - GAP * (PLATFORMS.length - 1)) / PLATFORMS.length;
+  PLATFORMS.forEach((p, i) => {
+    const px = first + i * (cell + GAP);
+    const name = { family: 'inter', wght: 600, size: 24, fill: C.ink }, note = { family: 'inter', wght: 500, size: 18, fill: C.meta };
+    d.add(rect(px, ROW, cell, ROW_H, C.panel, 14), logo(p.logo, px + 14, cy - 20, 40, p.colour), d.text(p.name, px + 68, ROW + 28, name), d.text(p.note, px + 68, ROW + 50, note));
+  });
   const line = (id, spans) => { const w = mcWidth(spans.map((s) => s[0]).join('')) * 4; return `<g id="${id}" opacity="0">${rect(0, 716, w + 72, 48, '#000000', 0, 'fill-opacity="0.45"')}${d.mc(spans, 48, 724, { s: 4 })}</g>`; };
   d.add(line('join', [['[', MC.dgray], ['+', MC.green], ['] ', MC.dgray], ['xHue', MC.white]]), line('leave', [['[', MC.dgray], ['-', MC.red], ['] ', MC.dgray], ['xHue', MC.white]]));
   return d.toString();

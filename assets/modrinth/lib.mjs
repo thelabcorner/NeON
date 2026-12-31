@@ -111,7 +111,8 @@ export const win = (t, on, off, fade = 0.3) => Math.min(inOut(span(t, on, fade))
 export const FPS = 30;
 
 // ── Document ────────────────────────────────────────────────────────────────
-export function doc(w, h, label, duration = 0) {
+/** `origin` is the layout point at the canvas's top left, so one piece of a larger layout keeps its coordinates. */
+export function doc(w, h, label, duration = 0, origin = [0, 0]) {
   const defs = new Map();
   const parts = [];
   const tracks = [];
@@ -151,10 +152,11 @@ export function doc(w, h, label, duration = 0) {
   /** Minecraft text. (x, y) is the top of the line; s is device px per GUI px. */
   function mc(spans, x, y, { s = 4, anchor = 'start', bold = false, italic = false, shadow = true, fill = MC.white } = {}) {
     const list = typeof spans === 'string' ? [[spans, fill]] : spans;
-    const total = list.reduce((a, [str]) => a + mcWidth(str, bold), 0);
+    const total = list.reduce((a, [str]) => a + (typeof str === 'number' ? str : mcWidth(str, bold)), 0);
     let pen = anchor === 'middle' ? -total / 2 : anchor === 'end' ? -total : 0;
     let back = '', front = '';
     for (const [str, color] of list) {
+      if (typeof str === 'number') { pen += str; continue; } // a bare number span is an exact pixel offset
       let uses = '';
       for (const ch of str) {
         const cp = ch.codePointAt(0);
@@ -252,7 +254,7 @@ export function doc(w, h, label, duration = 0) {
 
   function toString() {
     const finish = (s) => (late.length ? s.replace(/<\/svg>\s*$/, () => late.join('') + '</svg>\n') : s);
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(label)}">`
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${origin[0]} ${origin[1]} ${w} ${h}" role="img" aria-label="${esc(label)}">`
       + `<title>${esc(label)}</title><defs>${[...defs].map(([id, d]) => `<path id="${id}" d="${d}"/>`).join('')}</defs>${parts.join('')}</svg>\n`;
     if (!tracks.length) return finish(svg);
     // One PHASOR track per target: merge the per-attribute tracks that share an element.

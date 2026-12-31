@@ -7,9 +7,9 @@ import {
 } from './lib.mjs';
 
 const TAU = Math.PI * 2;
-// Mono is reserved for badges and literal code (config keys, sound keys, hex values). All other small text is Inter.
-const badge = { family: 'mono', wght: 500, size: 24, track: 0.06 };
-const code = { family: 'mono', wght: 500, size: 24 };
+// No monospace: badges, config keys and literal code are Inter like all other small text.
+const badge = { family: 'inter', wght: 600, size: 24, track: 0.06 };
+const code = { family: 'inter', wght: 500, size: 24 };
 const eyebrow = { family: 'inter', wght: 600, size: 28 };
 const note = { family: 'inter', wght: 500, size: 26 };
 const caption = (d, str, y) => d.add(d.text(str, d.w / 2, y, { family: 'tight', wght: 600, size: 44, track: -0.02, anchor: 'middle' }));
@@ -210,8 +210,8 @@ export function centering() {
 
   // The formula, with this line's own numbers.
   d.add(rect(976, 620, 576, 300, C.game, 16), d.text(`For “${star.text}”`, 1008, 668, { ...note, wght: 600, fill: MC.gray }));
-  [[`pad     = round(160 − ${star.ink} / 2)`, '#ffffff'], [`        = ${star.pad} px`, '#ffffff'], [`spaces  = ${star.pad} / 4  = ${star.spaces}`, SPACE_C], [`joiners = ${star.pad} % 4  = ${star.joiners}`, JOIN_C]]
-    .forEach(([v, c], i) => d.add(d.move(d.text(v, 1008, 724 + i * 50, { ...code, size: 28, fill: c }), { opacity: (t) => 0.3 + 0.7 * win(t, zoomGo - 0.3 + i * 0.45, 8.2, 0.2) })));
+  [['pad', `= round(160 − ${star.ink} / 2)`, '#ffffff'], ['', `= ${star.pad} px`, '#ffffff'], ['spaces', `= ${star.pad} / 4 = ${star.spaces}`, SPACE_C], ['joiners', `= ${star.pad} % 4 = ${star.joiners}`, JOIN_C]]
+    .forEach(([k, v, c], i) => d.add(d.move((k ? d.text(k, 1008, 724 + i * 50, { ...code, size: 28, fill: c }) : '') + d.text(v, 1128, 724 + i * 50, { ...code, size: 28, fill: c }), { opacity: (t) => 0.3 + 0.7 * win(t, zoomGo - 0.3 + i * 0.45, 8.2, 0.2) })));
 
   // Why it matters: the usual 154 px method against NeON, on the longest line.
   const long = rows.reduce((best, r) => (r.ink > best.ink ? r : best), rows[0]);
@@ -234,7 +234,7 @@ export function centering() {
 }
 
 // ── A small perspective camera for the world scenes ─────────────────────────
-function camera({ cx, cy, f, yaw = 0.6, elev = 0.32, dist = 8, lift = 1.2 }) {
+export function camera({ cx, cy, f, yaw = 0.6, elev = 0.32, dist = 8, lift = 1.2 }) {
   const project = ([x, y, z]) => {
     const x1 = x * Math.cos(yaw) - z * Math.sin(yaw), z1 = x * Math.sin(yaw) + z * Math.cos(yaw);
     const y1 = y - lift;
@@ -249,8 +249,8 @@ function camera({ cx, cy, f, yaw = 0.6, elev = 0.32, dist = 8, lift = 1.2 }) {
 const P = (p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
 const line3 = (cam, pts, stroke, width = 2, extra = '') =>
   `<path d="M${pts.map((p) => P(cam(p))).join('L')}" fill="none" stroke="${stroke}" stroke-width="${width}" ${extra}/>`;
-const view = (x, y, w, h, s) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${s}</svg>`;
-function floor(cam, r = 4) {
+export const view = (x, y, w, h, s) => `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="${x} ${y} ${w} ${h}">${s}</svg>`;
+export function floor(cam, r = 4) {
   let s = '';
   for (let i = -r; i <= r; i++) s += line3(cam, [[i, 0, -r], [i, 0, r]], C.grid) + line3(cam, [[-r, 0, i], [r, 0, i]], C.grid);
   return s;
@@ -258,7 +258,7 @@ function floor(cam, r = 4) {
 const EYE = 1.62, DEG = Math.PI / 180;
 // The player's own skin (a classic, wide-arm 64x64 PNG kept out of git), read at build time. The compiler takes no
 // raster images, so each face is drawn as runs of same-colour skin pixels, shaded for the face's light.
-const SKIN_PNG = PNG.sync.read(readFileSync(new URL('./skin/player.png', import.meta.url)));
+export const SKIN_PNG = PNG.sync.read(readFileSync(new URL('./skin/player.png', import.meta.url)));
 const SHADE = { top: 1.12, front: 1, right: 0.82, left: 0.7, back: 0.62, bottom: 0.5 };
 const skinPixel = (x, y) => { const i = (y * SKIN_PNG.width + x) * 4; return [0, 1, 2, 3].map((k) => SKIN_PNG.data[i + k]); };
 const shadeHex = ([r, g, b], k) => '#' + [r, g, b].map((v) => Math.min(255, Math.round(v * k)).toString(16).padStart(2, '0')).join('');
@@ -271,7 +271,7 @@ const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
 const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
 const cross = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
 /** A box as the figure turns it: six outward planes, each pulled 0.002 blocks inside so that touching surfaces do not hide each other. */
-function solid(turn, min, max) {
+export function solid(turn, min, max) {
   const c = (i) => turn([i & 1 ? max[0] : min[0], i & 2 ? max[1] : min[1], i & 4 ? max[2] : min[2]]);
   const mid = c(0).map((v, k) => (v + c(7)[k]) / 2);
   return [[0, 4, 6, 2], [1, 3, 7, 5], [0, 1, 5, 4], [2, 6, 7, 3], [0, 2, 3, 1], [4, 5, 7, 6]].map((f) => {
@@ -281,7 +281,7 @@ function solid(turn, min, max) {
   });
 }
 /** Is point b hidden from a by the solid? Clips the segment a to b against each plane; b itself does not count. */
-function hidden(a, b, planes) {
+export function hidden(a, b, planes) {
   let t0 = 0, t1 = 0.999;
   for (const { p, n } of planes) {
     const f = dot(n, sub(a, p)), s = dot(n, sub(b, a));
@@ -320,7 +320,7 @@ function skinFace(cam, turn, pts, [U, V, W, H], name, occ = []) {
   return [...paint].map(([hex, path]) => `<path fill="${hex}" stroke="${hex}" stroke-width="0.6" d="${path}"/>`).join('');
 }
 /** A box in the classic skin layout: origin (u, v), size (w, h, depth), grown outwards by `grow` blocks. */
-function skinBox(cam, turn, [x0, y0, z0], [x1, y1, z1], [u, v, w, h, dp], grow = 0, occ = []) {
+export function skinBox(cam, turn, [x0, y0, z0], [x1, y1, z1], [u, v, w, h, dp], grow = 0, occ = []) {
   [x0, y0, z0, x1, y1, z1] = [x0 - grow, y0 - grow, z0 - grow, x1 + grow, y1 + grow, z1 + grow];
   return [
     [[[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]], [u + dp, v + dp, w, h], 'front'],
@@ -353,7 +353,7 @@ function rig(cam, bodyYaw, headYaw, pitch) {
 }
 
 /** Show whichever pre-drawn pose matches time t: a flipbook, since path data cannot be tweened. */
-function flipbook(d, dur, keyAt, draw) {
+export function flipbook(d, dur, keyAt, draw) {
   const keys = new Set(Array.from({ length: Math.round(dur * FPS) }, (_, i) => keyAt(i / FPS)));
   return [...keys].map((key) => d.move(draw(key), { opacity: (t) => (keyAt(t) === key ? 1 : 0) })).join('');
 }
@@ -386,7 +386,7 @@ function playerAnimated(d, cam, sim, dur, speed) {
     (key) => { const [b, y, pit] = key.split(',').map(Number); return rig(cam, b * DEG, y * DEG, pit * DEG); });
 }
 /** A TextDisplay: centred lines on the translucent backing Minecraft draws, anchored at (0,0). */
-function textDisplay(d, lines, s) {
+export function textDisplay(d, lines, s) {
   return lines.map((spans, i) => {
     const w = mcWidth(spans.map((x) => x[0]).join('')) * s;
     const y = (i - lines.length / 2) * 10 * s;
@@ -696,7 +696,7 @@ export function minimessage() {
 
 // ── Shared HUD pieces for the screen mock-ups ───────────────────────────────
 /** A dithered world behind the HUD: two ridges and a thin sky, all flat cells. */
-function world(x, y, w, h) {
+export function world(x, y, w, h) {
   const ridge = (px, base, amp, f) => y + h * base + Math.sin((px - x) / f) * amp + Math.sin((px - x) / (f * 0.37)) * amp * 0.4;
   return dither(x, y, w, h * 0.5, 8, (_, py) => 0.09 * (1 - (py - y) / (h * 0.5)), '#3f3f46', 4)
     + dither(x, y, w, h, 8, (px, py) => clamp((py - ridge(px, 0.6, 22, 90)) / 90) * 0.5, '#2e2e37')
@@ -704,7 +704,7 @@ function world(x, y, w, h) {
 }
 const HEART = ['.##.##.', '#######', '#######', '.#####.', '..###..', '...#...'];
 const sprite = (rows, x, y, s, fill) => `<path d="${rows.map((row, j) => [...row].map((c, i) => (c === '#' ? square(x + i * s, y + j * s, s) : '')).join('')).join('')}" fill="${fill}"/>`;
-function hotbar(cx, y, s, full = false) {
+export function hotbar(cx, y, s, full = false) {
   const x = cx - 91 * s;
   let out = rect(x, y, 182 * s, 22 * s, '#09090b', 0, 'fill-opacity="0.75"');
   for (let i = 0; i < 9; i++) out += rect(x + (1 + i * 20) * s, y + s, 20 * s, 20 * s, 'none', 0, `stroke="#52525b" stroke-width="${s}"`);
@@ -715,7 +715,7 @@ function hotbar(cx, y, s, full = false) {
   }
   return out;
 }
-const crosshair = (x, y) => rect(x - 14, y - 2, 28, 4, '#d4d4d8') + rect(x - 2, y - 14, 4, 28, '#d4d4d8');
+export const crosshair = (x, y) => rect(x - 14, y - 2, 28, 4, '#d4d4d8') + rect(x - 2, y - 14, 4, 28, '#d4d4d8');
 
 // ── Titles and subtitles ────────────────────────────────────────────────────
 const NEON_TITLE = [['✧ ', '#ff00ff'], ['N', '#00ffff'], ['e', '#ad00ff'], ['O', '#5a00ff'], ['N', '#0078ff'], [' ✧', '#ff00ff']];

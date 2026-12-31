@@ -8,6 +8,14 @@ import { siGithub, siKofi } from 'simple-icons';
 import { PNG } from 'pngjs';
 import { C, doc, rect, out, FPS } from './lib.mjs';
 import * as panels from './panels.mjs';
+import * as features from './features.mjs';
+import * as editor from './editor.mjs';
+import * as skins from './skins.mjs';
+import * as placeholders from './placeholders.mjs';
+import * as bossbars from './bossbars.mjs';
+import * as textanimations from './textanimations.mjs';
+import * as whereitruns from './whereitruns.mjs';
+import * as glyphbook from './glyphbook.mjs';
 
 const brandIcon = (i) => (c) => `<path fill="${c}" d="${i.path}"/>`;
 const issueIcon = (c) => `<g fill="none" stroke="${c}" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="1.5" fill="${c}"/></g>`;
@@ -54,14 +62,16 @@ const linkStrips = [
 
 const builders = [
   ...linkStrips.map(([name, span]) => () => linkStrip(name, span)),
-  panels.beforeAfter, panels.centering, panels.minimessage, panels.titles, panels.actionbars, panels.holograms, panels.orbit, panels.particles, panels.fireworks, panels.sounds,
+  panels.beforeAfter, panels.centering, panels.minimessage, placeholders.placeholders, panels.titles, panels.actionbars, panels.holograms, panels.orbit, panels.particles, panels.fireworks, panels.sounds,
+  features.toasts, features.announcements, features.heads, features.rows, skins.skins, features.effects, editor.editor,
+  bossbars.bossbars, textanimations.surfaces, textanimations.tokens1, textanimations.tokens2, textanimations.timing, whereitruns.whereitruns, glyphbook.glyphbook,
 ];
 
 for (const dir of ['src', 'webp', 'still', '.frames']) mkdirSync(out(dir), { recursive: true });
 const only = process.env.ONLY?.split(',');
 // One process per asset: a single long-lived run exits without an error part-way through.
 if (!only) {
-  const names = ['links-cap-left', 'links-github', 'links-issues', 'links-kofi', 'links-cap-right', 'before-after', 'auto-center', 'minimessage', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds'];
+  const names = ['links-cap-left', 'links-github', 'links-issues', 'links-kofi', 'links-cap-right', 'before-after', 'auto-center', 'minimessage', 'placeholders', 'titles', 'actionbars', 'holograms', 'orbit', 'particles', 'fireworks', 'sounds', 'toasts', 'announcements', 'heads', 'rows', 'skins', 'effects', 'editor', 'bossbars', 'textanimations-surfaces', 'textanimations-tokens-1', 'textanimations-tokens-2', 'textanimations-timing', 'whereitruns', 'glyphbook'];
   const run = (name) => spawnSync(process.execPath, [...process.execArgv, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, ONLY: name } }).status === 0;
   // A child occasionally dies without an error on this machine; retry before reporting it.
   const failed = names.filter((name) => ![1, 2, 3].some(() => run(name)));
@@ -107,7 +117,7 @@ for (const make of builders) {
     const [p, q] = [first, await shot(start + a.duration)].map((b) => PNG.sync.read(b).data);
     seam = 0;
     for (let i = 0; i < p.length; i += 4) if (Math.max(...[0, 1, 2, 3].map((c) => Math.abs(p[i + c] - q[i + c]))) > 24) seam++;
-    execFileSync('python', ['-I', out('encode.py'), dir, target, String(fps), String(fps), String(a.quality ?? 'lossless')]);
+    execFileSync('python', ['-I', out('encode.py'), dir, target, String(fps), String(fps), String(a.quality ?? 'lossless'), String(a.bits ?? 8)]);
   } else {
     ffmpeg(['-i', `"${out('still', a.name + '.png')}"`], ['-c:v', 'libwebp', '-lossless', '1']);
   }
